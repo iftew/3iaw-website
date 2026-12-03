@@ -201,6 +201,7 @@ def step_tunnel(exe):
              f'  Delete the tunnel and run setup again:   "{exe}" tunnel delete {TUNNEL}')
     TUNNEL_SETTINGS.write_text(
         f"tunnel: {tunnel_id}\n"
+        "protocol: http2\n"  # TCP instead of QUIC (UDP): QUIC keeps dropping on this home connection
         f"credentials-file: '{key}'\n"
         "ingress:\n"
         f"  - hostname: {HOSTNAME}\n"
