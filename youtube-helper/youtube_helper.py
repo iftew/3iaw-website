@@ -38,8 +38,12 @@ APP_DIR = Path(os.environ.get('THREEIAW_YT_DIR') or Path.home() / '3iaw-youtube'
 CACHE = APP_DIR / 'cache'
 MAX_SECONDS = 45 * 60            # longest video it will fetch
 MAX_BYTES = 40 * 1024 * 1024     # the Worker's limit too (YT_MAX_BYTES in worker/index.js)
-KEEP_SECONDS = 30 * 60           # a fetched video is kept this long, so a retry or a second visitor is instant
+KEEP_SECONDS = 24 * 60 * 60      # a fetched video is kept this long, so the same song asked for again costs no YouTube request
 MAX_AT_ONCE = 2                  # downloads from YouTube running at the same time
+# YouTube flags a connection that fetches too much (it then answers every request with a bot check),
+# so the helper keeps its own use of YouTube small:
+DAILY_LIMIT = 25                 # YouTube fetches per day (songs already in the cache don't count); config.json "daily_limit" overrides it
+COOLDOWN_SECONDS = 60 * 60       # after YouTube refuses (bot check or 429), don't ask it again for this long
 NO_WINDOW = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
 
 APP_DIR.mkdir(parents=True, exist_ok=True)
@@ -132,13 +136,64 @@ def explain(error):
         return 403, 'That video is age-restricted, so it cannot be fetched.'
     if 'members-only' in text or 'join this channel' in text:
         return 403, 'That video is for channel members only.'
-    if 'not a bot' in text:
+    if 'not a bot' in text or 'too many requests' in text or 'http error 429' in text:
         return 503, 'YouTube is refusing requests right now. Try again later, or upload the audio file instead.'
     if 'live event' in text or 'premieres in' in text or 'is live' in text:
         return 422, 'Live videos and premieres cannot be fetched. Try again after it has finished.'
     if 'unavailable' in text or 'not available' in text or 'removed' in text or 'does not exist' in text:
         return 404, 'That video does not exist, is private, or was deleted.'
     return 502, 'YouTube could not provide that audio right now. Try again, or upload the audio file instead.'
+
+
+# ---------- how much YouTube was used today, and whether it asked us to back off ----------
+# usage.json: {"day": "2026-12-03", "count": 12, "pause_until": 1764770000}. Kept on disk, so a restart doesn't reset it.
+USAGE = APP_DIR / 'usage.json'
+usage_lock = threading.Lock()
+
+
+def read_usage():
+    try:
+        u = json.loads(USAGE.read_text('utf-8'))
+    except (OSError, ValueError):
+        u = {}
+    today = time.strftime('%Y-%m-%d')
+    if u.get('day') != today:
+        u = {'day': today, 'count': 0, 'pause_until': u.get('pause_until', 0)}
+    return u
+
+
+def write_usage(u):
+    try:
+        USAGE.write_text(json.dumps(u), 'utf-8')
+    except OSError as e:
+        log.warning('could not save usage: %s', e)
+
+
+def daily_limit():
+    try:
+        return max(1, int(CONFIG.get('daily_limit', DAILY_LIMIT)))
+    except (TypeError, ValueError):
+        return DAILY_LIMIT
+
+
+def take_turn():
+    """Count one YouTube fetch, or refuse when YouTube asked us to back off or today's limit is used up."""
+    with usage_lock:
+        u = read_usage()
+        if time.time() < u.get('pause_until', 0):
+            raise Refuse(503, 'YouTube is refusing requests right now. Try again later, or upload the audio file instead.')
+        if u['count'] >= daily_limit():
+            raise Refuse(429, "Today's YouTube conversions are used up. Try again tomorrow, or upload the audio file instead.")
+        u['count'] += 1
+        write_usage(u)
+
+
+def back_off():
+    with usage_lock:
+        u = read_usage()
+        u['pause_until'] = time.time() + COOLDOWN_SECONDS
+        write_usage(u)
+    log.warning('YouTube refused: no YouTube requests for the next %s minutes', COOLDOWN_SECONDS // 60)
 
 
 def clean_cache():
@@ -182,6 +237,8 @@ def fetch(video_id):
     except Exception as e:
         status, message = explain(e)
         log.error('%s failed (%s): %s', video_id, status, str(e)[:500])
+        if status == 503 and 'refusing' in message:
+            back_off()
         raise Refuse(status, message) from e
 
     files = [Path(d['filepath']) for d in info.get('requested_downloads') or [] if d.get('filepath')]
@@ -214,6 +271,7 @@ def audio_for(video_id):
         if not slots.acquire(blocking=False):
             raise Refuse(429, 'The YouTube converter is busy. Try again in a minute.')
         try:
+            take_turn()
             clean_cache()
             return fetch(video_id)
         finally:
