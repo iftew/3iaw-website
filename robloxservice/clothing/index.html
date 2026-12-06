@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roblox Clothing Previewer | Roblox Service</title>
+<meta name="description" content="Free Roblox clothing previewer: drop in your 585x559 shirt or pants template and see it on a 3D avatar. Rotate, zoom and download a preview. No sign-up.">
+<meta name="theme-color" content="#09090c">
+<link rel="canonical" href="https://robloxservice.com/clothing/">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/rs.css">
+<link rel="stylesheet" href="/clothing/clothing.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body class="rs grid-bg">
+<header class="rs-top">
+  <a class="rs-logo" href="/"><i>RS</i>Roblox Service <span>by 3Iaw</span></a>
+  <div class="rs-nav" role="navigation" aria-label="Main">
+    <a href="/">Home</a>
+    <a href="/clothing/" aria-current="page">Clothing Previewer</a>
+    <a href="https://3iaw.com" target="_blank" rel="noopener">3iaw.com</a>
+  </div>
+</header>
+
+<main class="rs-main cp">
+  <div class="cp-head">
+    <span class="rs-kicker"><b></b>Free &middot; no sign-up &middot; nothing leaves your browser</span>
+    <h1>Clothing Previewer</h1>
+    <p>Drop in your 585&times;559 shirt or pants template and see it on a 3D avatar before you upload it to Roblox.</p>
+  </div>
+
+  <div class="cp-grid">
+    <!-- 3D view -->
+    <section class="cp-card cp-stage" aria-label="3D avatar preview">
+      <div class="cp-card-head">
+        <span class="cp-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="cp-name">3D preview</span>
+        <span class="cp-hint">Drag to rotate &middot; scroll to zoom</span>
+      </div>
+      <div class="cp-view" id="view">
+        <canvas id="scene" aria-label="Avatar wearing your clothing"></canvas>
+        <div class="cp-zoom">
+          <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
+          <span id="zoomVal">100%</span>
+          <button type="button" id="zoomOut" aria-label="Zoom out">&minus;</button>
+          <button type="button" id="resetView" aria-label="Reset view" title="Reset view"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v4h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+      <div class="cp-bar">
+        <div class="cp-seg" id="angles" role="group" aria-label="View">
+          <button type="button" data-a="front" class="on">Front</button><button type="button" data-a="back">Back</button><button type="button" data-a="left">Left</button><button type="button" data-a="right">Right</button>
+        </div>
+        <button type="button" class="cp-btn" id="spin" aria-pressed="false">&#10227; Spin</button>
+        <button type="button" class="cp-btn solid" id="shot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Download preview</button>
+      </div>
+      <div class="cp-bar">
+        <span class="cp-label">Body</span>
+        <div class="cp-seg" id="bodies" role="group" aria-label="Body colours">
+          <button type="button" data-b="blank" class="on">Blank</button><button type="button" data-b="classic">Classic</button><button type="button" data-b="light">Light</button><button type="button" data-b="dark">Dark</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- uploads + template view -->
+    <section class="cp-side">
+      <div class="cp-card">
+        <div class="cp-card-head">
+          <span class="cp-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="cp-name">Your templates</span>
+          <span class="cp-hint">PNG &middot; 585 &times; 559</span>
+        </div>
+        <div class="cp-slots">
+          <div class="cp-slot" data-kind="shirt" tabindex="0" role="button" aria-label="Upload a shirt template">
+            <div class="cp-thumb"><img alt="" hidden><span>Drop shirt here</span></div>
+            <div class="cp-slot-info"><b>Shirt</b><span class="cp-state">Empty</span></div>
+            <div class="cp-slot-btns"><button type="button" class="cp-btn" data-pick>Upload</button><button type="button" class="cp-btn ghost" data-clear hidden>Remove</button></div>
+            <input type="file" accept="image/png,image/*" hidden>
+          </div>
+          <div class="cp-slot" data-kind="pants" tabindex="0" role="button" aria-label="Upload a pants template">
+            <div class="cp-thumb"><img alt="" hidden><span>Drop pants here</span></div>
+            <div class="cp-slot-info"><b>Pants</b><span class="cp-state">Empty</span></div>
+            <div class="cp-slot-btns"><button type="button" class="cp-btn" data-pick>Upload</button><button type="button" class="cp-btn ghost" data-clear hidden>Remove</button></div>
+            <input type="file" accept="image/png,image/*" hidden>
+          </div>
+        </div>
+        <p class="cp-msg" id="msg" role="status" aria-live="polite"></p>
+        <button type="button" class="cp-btn ghost wide" id="clearAll">Clear all</button>
+      </div>
+
+      <div class="cp-card">
+        <div class="cp-card-head">
+          <span class="cp-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="cp-name">Template view</span>
+          <label class="cp-check"><input type="checkbox" id="guide" checked> Show guide</label>
+        </div>
+        <div class="cp-tpl"><canvas id="tpl" width="585" height="559" aria-label="Shirt layered over pants, flat"></canvas></div>
+        <p class="cp-small">Shirt is drawn over pants, the way Roblox layers them. The guide marks which part of the template goes where.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="cp-card cp-tips">
+    <div class="cp-card-head"><span class="cp-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="cp-name">Tips</span></div>
+    <ul>
+      <li><b>Size:</b> Roblox shirts and pants are 585&times;559 PNGs. Other sizes are stretched to fit here, but Roblox will reject them.</li>
+      <li><b>Transparency:</b> see-through parts show the body colour underneath, just like in game. Pick a body colour to check.</li>
+      <li><b>Private:</b> your files are read in your browser only and never uploaded anywhere.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="rs-foot">
+  <span>&copy; <span id="year">2026</span> 3Iaw &middot; <a href="https://3iaw.com" target="_blank" rel="noopener">3iaw.com</a></span>
+  <span>Not affiliated with or endorsed by Roblox Corporation.</span>
+</footer>
+<script type="module" src="/clothing/clothing.js"></script>
+</body>
+</html>

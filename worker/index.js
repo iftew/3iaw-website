@@ -743,9 +743,33 @@ async function robloxAudio(req, env, path) {
   return json({ error: 'Not found.' }, 404);
 }
 
+// ---------- robloxservice.com ----------
+// The same Worker serves robloxservice.com from the robloxservice/ folder; /assets/ (theme, fonts, icons) is shared
+// with 3iaw.com. www.robloxservice.com redirects to robloxservice.com, and the folder isn't reachable from 3iaw.com.
+const RS_HOSTS = ['robloxservice.com', 'www.robloxservice.com'];
+async function robloxService(req, env, url) {
+  if (url.hostname.startsWith('www.')) return Response.redirect('https://robloxservice.com' + url.pathname + url.search, 301);
+  let p = url.pathname;
+  if (p.startsWith('/api/')) return json({ error: 'Not found.' }, 404);
+  if (!p.startsWith('/assets/') && p !== '/favicon.ico') {
+    // folders end with "/" so their index.html is served without a redirect
+    if (!p.endsWith('/') && !/\.[a-z0-9]+$/i.test(p)) return Response.redirect(url.origin + p + '/' + url.search, 301);
+    p = '/robloxservice' + p;
+  }
+  const res = await env.ASSETS.fetch(new Request(new URL(p + url.search, url.origin), req));
+  const loc = res.headers.get('location');
+  if (loc && loc.includes('/robloxservice/')) {
+    return new Response(null, { status: res.status, headers: { Location: loc.replace('/robloxservice/', '/') } });
+  }
+  return res;
+}
+
 export default {
   async fetch(req, env, ctx) {
-    const path = new URL(req.url).pathname;
+    const url = new URL(req.url);
+    if (RS_HOSTS.includes(url.hostname)) return robloxService(req, env, url);
+    const path = url.pathname;
+    if (path === '/robloxservice' || path.startsWith('/robloxservice/')) return new Response('Not found', { status: 404 });
     if (path === '/api/youtube') return youtubeAudio(req, env);
     if (path.startsWith('/api/roblox/')) return robloxAudio(req, env, path);
     if (path.startsWith('/api/auth/')) return auth(req, env, path);

@@ -1,0 +1,305 @@
+// Clothing Previewer (robloxservice.com/clothing/). Everything runs in the browser: the PNGs are read locally,
+// cut into the classic 585x559 template regions and painted onto a blocky 3D avatar (Three.js).
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const W = 585, H = 559;
+const $ = (s) => document.querySelector(s);
+
+// ---------- template regions (x, y, w, h) ----------
+// Box faces in Three.js order: +x, -x, +y (top), -y (bottom), +z (front), -z (back).
+// The avatar faces +z, so +x is the avatar's left side. Regions are picked by where they sit in the
+// template net, so every face reads the right way round from outside.
+const TORSO = [[361, 74, 64, 128], [165, 74, 64, 128], [231, 8, 128, 64], [231, 204, 128, 64], [231, 74, 128, 128], [427, 74, 128, 128]];
+const RIGHT = [[19, 355, 64, 128], [151, 355, 64, 128], [217, 289, 64, 64], [217, 485, 64, 64], [217, 355, 64, 128], [85, 355, 64, 128]];
+const LEFT = [[374, 355, 64, 128], [506, 355, 64, 128], [308, 289, 64, 64], [308, 485, 64, 64], [308, 355, 64, 128], [440, 355, 64, 128]];
+const GUIDE = [
+  ['U', 231, 8, 128, 64], ['R', 165, 74, 64, 128], ['FRONT', 231, 74, 128, 128], ['L', 361, 74, 64, 128], ['BACK', 427, 74, 128, 128], ['D', 231, 204, 128, 64],
+  ['U', 217, 289, 64, 64], ['L', 19, 355, 64, 128], ['B', 85, 355, 64, 128], ['R', 151, 355, 64, 128], ['F', 217, 355, 64, 128], ['D', 217, 485, 64, 64],
+  ['U', 308, 289, 64, 64], ['F', 308, 355, 64, 128], ['L', 374, 355, 64, 128], ['B', 440, 355, 64, 128], ['R', 506, 355, 64, 128], ['D', 308, 485, 64, 64],
+];
+
+const BODIES = {
+  blank: { head: '#a3a2a5', torso: '#a3a2a5', arms: '#a3a2a5', legs: '#a3a2a5' },
+  classic: { head: '#f5cd30', torso: '#0d69ac', arms: '#f5cd30', legs: '#a4bd47' },
+  light: { head: '#eac5a6', torso: '#eac5a6', arms: '#eac5a6', legs: '#eac5a6' },
+  dark: { head: '#7c5c46', torso: '#7c5c46', arms: '#7c5c46', legs: '#7c5c46' },
+};
+
+const state = { shirt: null, pants: null, body: 'blank' };
+
+// ---------- 3D scene ----------
+const canvas = $('#scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+const TARGET = new THREE.Vector3(0, 2.55, 0);
+const BASE_DIST = 11;
+camera.position.set(0, 3, BASE_DIST);
+const controls = new OrbitControls(camera, canvas);
+controls.target.copy(TARGET);
+controls.enableDamping = true;
+controls.enablePan = false;
+controls.minDistance = 4;
+controls.maxDistance = 22;
+controls.autoRotateSpeed = 2.4;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x2a2a30, 1.7));
+const key = new THREE.DirectionalLight(0xffffff, 1.6);
+key.position.set(3, 6, 8);
+scene.add(key);
+const rim = new THREE.DirectionalLight(0xffffff, 0.6);
+rim.position.set(-5, 4, -6);
+scene.add(rim);
+// soft round shadow under the feet
+const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.7, 48), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35 }));
+shadow.rotation.x = -Math.PI / 2;
+shadow.position.y = 0.001;
+scene.add(shadow);
+
+function faceCanvas(w, h) {
+  const c = document.createElement('canvas');
+  c.width = w * 4; c.height = h * 4;   // 4x so nearest-neighbour stays crisp
+  return c;
+}
+function makePart(size, pos) {
+  const mats = [];
+  const canvases = [];
+  const dims = [[size[2], size[1]], [size[2], size[1]], [size[0], size[2]], [size[0], size[2]], [size[0], size[1]], [size[0], size[1]]];
+  for (const [w, h] of dims) {
+    const c = faceCanvas(Math.round(w * 64), Math.round(h * 64));
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.magFilter = THREE.NearestFilter;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    canvases.push(c);
+    mats.push(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, metalness: 0 }));
+  }
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), mats);
+  mesh.position.set(...pos);
+  scene.add(mesh);
+  return { mesh, mats, canvases };
+}
+const parts = {
+  torso: makePart([2, 2, 1], [0, 3, 0]),
+  rArm: makePart([1, 2, 1], [-1.5, 3, 0]),
+  lArm: makePart([1, 2, 1], [1.5, 3, 0]),
+  rLeg: makePart([1, 2, 1], [-0.5, 1, 0]),
+  lLeg: makePart([1, 2, 1], [0.5, 1, 0]),
+};
+const head = makePart([1.2, 1.2, 1.2], [0, 4.62, 0]);
+
+// paint one face: body colour, then each template layer's region on top
+function paint(part, i, color, layers) {
+  const c = part.canvases[i], g = c.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  g.fillStyle = color;
+  g.fillRect(0, 0, c.width, c.height);
+  for (const [img, region] of layers) {
+    if (!img || !region) continue;
+    const [x, y, w, h] = region;
+    g.drawImage(img, x, y, w, h, 0, 0, c.width, c.height);
+  }
+  part.mats[i].map.needsUpdate = true;
+}
+function paintHead(color) {
+  head.canvases.forEach((c, i) => {
+    const g = c.getContext('2d');
+    g.fillStyle = color;
+    g.fillRect(0, 0, c.width, c.height);
+    if (i === 4) {   // a simple face on the front
+      const s = c.width / 64;
+      g.fillStyle = '#1b1b1f';
+      g.fillRect(22 * s, 24 * s, 5 * s, 9 * s);
+      g.fillRect(37 * s, 24 * s, 5 * s, 9 * s);
+      g.lineWidth = 3 * s; g.lineCap = 'round'; g.strokeStyle = '#1b1b1f';
+      g.beginPath(); g.arc(32 * s, 36 * s, 11 * s, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke();
+    }
+    head.mats[i].map.needsUpdate = true;
+  });
+}
+function redraw() {
+  const b = BODIES[state.body], s = state.shirt, p = state.pants;
+  for (let i = 0; i < 6; i++) {
+    paint(parts.torso, i, b.torso, [[p, TORSO[i]], [s, TORSO[i]]]);   // shirt sits over pants
+    paint(parts.rArm, i, b.arms, [[s, RIGHT[i]]]);
+    paint(parts.lArm, i, b.arms, [[s, LEFT[i]]]);
+    paint(parts.rLeg, i, b.legs, [[p, RIGHT[i]]]);
+    paint(parts.lLeg, i, b.legs, [[p, LEFT[i]]]);
+  }
+  paintHead(b.head);
+  drawTemplate();
+}
+
+// ---------- flat template view ----------
+const tpl = $('#tpl'), tg = tpl.getContext('2d');
+function drawTemplate() {
+  tg.clearRect(0, 0, W, H);
+  tg.imageSmoothingEnabled = false;
+  if (state.pants) tg.drawImage(state.pants, 0, 0, W, H);
+  if (state.shirt) tg.drawImage(state.shirt, 0, 0, W, H);
+  if (!$('#guide').checked) return;
+  tg.save();
+  tg.font = '600 11px "Geist Mono", monospace';
+  tg.textAlign = 'center'; tg.textBaseline = 'middle';
+  for (const [label, x, y, w, h] of GUIDE) {
+    tg.strokeStyle = 'rgba(255,255,255,.45)'; tg.setLineDash([4, 3]); tg.lineWidth = 1;
+    tg.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    tg.fillStyle = 'rgba(9,9,12,.7)';
+    const tw = tg.measureText(label).width + 8;
+    tg.fillRect(x + w / 2 - tw / 2, y + h / 2 - 8, tw, 16);
+    tg.fillStyle = '#f5f5f7';
+    tg.fillText(label, x + w / 2, y + h / 2 + 0.5);
+  }
+  tg.setLineDash([]);
+  tg.fillStyle = 'rgba(245,245,247,.5)'; tg.font = '500 11px "Geist Mono", monospace'; tg.textAlign = 'left';
+  tg.fillText('TORSO', 8, 20); tg.fillText('RIGHT ARM / LEG', 19, 278); tg.fillText('LEFT ARM / LEG', 400, 278);
+  tg.restore();
+}
+$('#guide').onchange = drawTemplate;
+
+// ---------- uploads ----------
+const msg = $('#msg');
+function loadImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => resolve({ img, url });
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("That file isn't an image this browser can read.")); };
+    img.src = url;
+  });
+}
+const slots = [...document.querySelectorAll('.cp-slot')];
+async function setSlot(slot, file) {
+  const kind = slot.dataset.kind;
+  msg.textContent = '';
+  if (!file) return;
+  if (!/^image\//.test(file.type) && !/\.png$/i.test(file.name)) { msg.textContent = 'Use a PNG image (585 × 559).'; return; }
+  if (file.size > 10 * 1024 * 1024) { msg.textContent = 'That image is over 10 MB.'; return; }
+  let loaded;
+  try { loaded = await loadImage(file); } catch (e) { msg.textContent = e.message; return; }
+  const { img, url } = loaded;
+  // always work from an exact 585x559 copy, so the regions line up even if the file was a different size
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  g.drawImage(img, 0, 0, W, H);
+  state[kind] = c;
+  const ok = img.naturalWidth === W && img.naturalHeight === H;
+  const st = slot.querySelector('.cp-state');
+  st.textContent = ok ? '585 × 559 ✓' : img.naturalWidth + ' × ' + img.naturalHeight;
+  st.className = 'cp-state ' + (ok ? 'ok' : 'warn');
+  if (!ok) msg.textContent = `Your ${kind} is ${img.naturalWidth} × ${img.naturalHeight}. It's stretched to 585 × 559 here, but Roblox only accepts 585 × 559.`;
+  const th = slot.querySelector('img');
+  if (th.dataset.url) URL.revokeObjectURL(th.dataset.url);
+  th.src = url; th.dataset.url = url; th.hidden = false;
+  slot.querySelector('.cp-thumb span').hidden = true;
+  slot.querySelector('[data-clear]').hidden = false;
+  slot.classList.add('has');
+  redraw();
+}
+function clearSlot(slot) {
+  const kind = slot.dataset.kind;
+  state[kind] = null;
+  const th = slot.querySelector('img');
+  if (th.dataset.url) URL.revokeObjectURL(th.dataset.url);
+  th.removeAttribute('src'); delete th.dataset.url; th.hidden = true;
+  slot.querySelector('.cp-thumb span').hidden = false;
+  slot.querySelector('[data-clear]').hidden = true;
+  const st = slot.querySelector('.cp-state');
+  st.textContent = 'Empty'; st.className = 'cp-state';
+  slot.classList.remove('has');
+  slot.querySelector('input').value = '';
+}
+slots.forEach((slot) => {
+  const input = slot.querySelector('input');
+  const pick = () => input.click();
+  slot.addEventListener('click', (e) => { if (!e.target.closest('[data-clear]') && e.target !== input) pick(); });
+  slot.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+  slot.querySelector('[data-pick]').addEventListener('click', (e) => { e.stopPropagation(); pick(); });
+  slot.querySelector('[data-clear]').addEventListener('click', (e) => { e.stopPropagation(); clearSlot(slot); msg.textContent = ''; redraw(); });
+  input.addEventListener('change', () => setSlot(slot, input.files[0]));
+  slot.addEventListener('dragover', (e) => { e.preventDefault(); slot.classList.add('over'); });
+  slot.addEventListener('dragleave', () => slot.classList.remove('over'));
+  slot.addEventListener('drop', (e) => { e.preventDefault(); slot.classList.remove('over'); setSlot(slot, e.dataTransfer.files[0]); });
+});
+$('#clearAll').onclick = () => { slots.forEach(clearSlot); msg.textContent = ''; redraw(); };
+
+// ---------- view controls ----------
+const ANGLES = { front: [0, 1], back: [0, -1], left: [1, 0], right: [-1, 0] };  // the avatar's own left/right
+let tween = null;
+// turn around the avatar (not over its head) to face it from one side
+function lookFrom(name) {
+  const [x, z] = ANGLES[name];
+  const off = camera.position.clone().sub(controls.target);
+  const sph = new THREE.Spherical().setFromVector3(off);
+  let to = Math.atan2(x, z), d = to - sph.theta;
+  d = Math.atan2(Math.sin(d), Math.cos(d));   // shortest way round
+  tween = { sph, from: sph.theta, delta: d, t: 0 };
+  document.querySelectorAll('#angles button').forEach((b) => b.classList.toggle('on', b.dataset.a === name));
+}
+document.querySelectorAll('#angles button').forEach((b) => { b.onclick = () => { setSpin(false); lookFrom(b.dataset.a); }; });
+function setSpin(on) {
+  controls.autoRotate = on;
+  $('#spin').setAttribute('aria-pressed', String(on));
+}
+$('#spin').onclick = () => setSpin(!controls.autoRotate);
+function zoomBy(f) {
+  const dir = camera.position.clone().sub(controls.target);
+  const d = THREE.MathUtils.clamp(dir.length() * f, controls.minDistance, controls.maxDistance);
+  camera.position.copy(controls.target).add(dir.setLength(d));
+}
+$('#zoomIn').onclick = () => zoomBy(0.85);
+$('#zoomOut').onclick = () => zoomBy(1 / 0.85);
+$('#resetView').onclick = () => {
+  setSpin(false);
+  controls.target.copy(TARGET);
+  camera.position.set(0, 3, BASE_DIST);
+  document.querySelectorAll('#angles button').forEach((b) => b.classList.toggle('on', b.dataset.a === 'front'));
+};
+document.querySelectorAll('#bodies button').forEach((b) => {
+  b.onclick = () => {
+    state.body = b.dataset.b;
+    document.querySelectorAll('#bodies button').forEach((x) => x.classList.toggle('on', x === b));
+    redraw();
+  };
+});
+$('#shot').onclick = () => {
+  renderer.render(scene, camera);
+  const a = document.createElement('a');
+  a.download = 'clothing-preview.png';
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+};
+
+// ---------- render loop ----------
+function resize() {
+  const r = canvas.parentElement.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  renderer.setSize(r.width, r.height, false);
+  camera.aspect = r.width / r.height;
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(canvas.parentElement);
+resize();
+function frame() {
+  if (tween) {
+    tween.t = Math.min(1, tween.t + 0.08);
+    const k = 1 - Math.pow(1 - tween.t, 3);
+    tween.sph.theta = tween.from + tween.delta * k;
+    camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(tween.sph));
+    if (tween.t >= 1) tween = null;
+  }
+  controls.update();
+  const pct = Math.round(BASE_DIST / camera.position.distanceTo(controls.target) * 100);
+  $('#zoomVal').textContent = pct + '%';
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+$('#year').textContent = new Date().getFullYear();
+redraw();
+frame();
