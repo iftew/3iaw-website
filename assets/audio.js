@@ -1,4 +1,4 @@
-// Audio Converter (/audio). Everything runs in the visitor's browser:
+// Audio Converter (robloxservice.com/roblox-audio-converter/). Everything runs in the visitor's browser:
 //   decode (Web Audio, 44.1 kHz) -> speed / pitch (SoundTouch) -> amplify + limiter -> MP3 (LAME)
 // Roblox calls go through the Worker (/api/roblox/*) because Roblox doesn't allow them from browsers.
 // The visitor's API key stays in this browser and is sent only with those calls; the Worker doesn't store it.
@@ -44,7 +44,7 @@ async function roblox(path, opts = {}) {
   }
   let r;
   try { r = await fetch('/api/roblox/' + path, { method: opts.method || 'GET', body: opts.body, headers }); }
-  catch { throw new Error("Couldn't reach 3iaw.com. Check your internet and try again."); }
+  catch { throw new Error("Couldn't reach robloxservice.com. Check your internet and try again."); }
   const body = await r.json().catch(() => ({}));
   if (!r.ok) {
     // needLogin / needPlan: the upload limit (Discord login, 2 free uploads, then a plan)
@@ -211,7 +211,7 @@ async function upload(job) {
   const fd = new FormData();
   fd.append('request', JSON.stringify({
     assetType: 'Audio', displayName: (job.name || 'Audio').slice(0, 50),
-    description: 'Uploaded with 3iaw.com Audio Converter', creationContext: { creator },
+    description: 'Uploaded with robloxservice.com Audio Converter', creationContext: { creator },
   }));
   fd.append('fileContent', out.blob, 'audio.mp3');
   let op = await roblox('upload', { method: 'POST', body: fd });

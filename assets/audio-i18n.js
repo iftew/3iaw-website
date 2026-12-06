@@ -100,7 +100,7 @@ const WORDS = {
   'group ID or group link': 'গ্রুপ আইডি বা গ্রুপ লিংক',
   'paste to set or replace': 'সেট বা বদলাতে পেস্ট করুন',
   'Remember on this device': 'এই ডিভাইসে মনে রাখুন',
-  'The key is kept in this browser and sent to Roblox (through 3iaw.com) only when you upload or check a status. 3iaw.com never stores it.': 'Key শুধু এই ব্রাউজারে থাকে, আর আপলোড বা স্ট্যাটাস দেখার সময়ই (3iaw.com হয়ে) Roblox-এ যায়। 3iaw.com কখনও এটা সেভ করে না।',
+  'The key is kept in this browser and sent to Roblox (through robloxservice.com) only when you upload or check a status. robloxservice.com never stores it.': 'Key শুধু এই ব্রাউজারে থাকে, আর আপলোড বা স্ট্যাটাস দেখার সময়ই (robloxservice.com হয়ে) Roblox-এ যায়। robloxservice.com কখনও এটা সেভ করে না।',
   'Forget key': 'Key মুছুন',
   'Back to convert': 'কনভার্টে ফিরুন',
   'Save': 'সেভ',
@@ -151,7 +151,7 @@ const PATTERNS = [
 const BLOCKS = [
   ['.ac-guide li:nth-child(1)', 'খুলুন <a href="https://create.roblox.com/dashboard/credentials" target="_blank" rel="noopener">create.roblox.com &rarr; Credentials</a> এবং একটি API key বানান।'],
   ['.ac-guide li:nth-child(2)', '<b>Assets</b> API যোগ করুন, <b>Read</b> ও <b>Write</b> সহ।'],
-  ['.ac-guide li:nth-child(3)', 'Accepted IP Addresses-এ <code>0.0.0.0/0</code> দিন। আপলোড আপনার পিসি থেকে নয়, 3iaw.com-এর সার্ভার থেকে যায়, তাই এটা লাগবে।'],
+  ['.ac-guide li:nth-child(3)', 'Accepted IP Addresses-এ <code>0.0.0.0/0</code> দিন। আপলোড আপনার পিসি থেকে নয়, robloxservice.com-এর সার্ভার থেকে যায়, তাই এটা লাগবে।'],
   ['.ac-guide li:nth-child(4)', 'সেভ করুন, তারপর key কপি করে নিচে পেস্ট করুন।'],
   ['.ac-steps-list li:nth-child(1)', '<b>Discord দিয়ে লগ ইন করুন</b><span>আপনার অ্যাকাউন্ট ২টি ফ্রি আপলোড পায়। প্ল্যান নিলে আনলিমিটেড আপলোড।</span>'],
   ['.ac-steps-list li:nth-child(2)', '<b>Roblox কানেক্ট করুন</b><span>Assets read ও write সহ একটি Open Cloud API key বানিয়ে Roblox অ্যাকাউন্টে পেস্ট করুন।</span>'],

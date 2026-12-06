@@ -2,6 +2,8 @@
 .git
 .gitignore
 .assetsignore
+.wrangler
+.claude
 wrangler.jsonc
 worker
 node_modules

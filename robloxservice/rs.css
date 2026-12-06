@@ -111,8 +111,14 @@ body.rs .rs-panel{padding-top:56px;}
 }
 .rs-points[hidden]{display:none !important;}
 
-/* short names in the top bar on phones: "Clothing Previewer", "Game Images" */
+/* short names in the top bar on phones: "Clothing Previewer", "Game Images", "Audio Converter";
+   on narrow phones just "Clothing", "Images", "Audio", and the bar scrolls sideways rather than widening the page */
 @media (max-width:640px){ .rs-top .rs-nav .rs-long{display:none;} }
+@media (max-width:560px){
+  .rs-top .rs-nav .rs-xs{display:none;}
+  .rs-top .rs-nav{min-width:0; overflow-x:auto; scrollbar-width:none;}
+  .rs-top .rs-nav::-webkit-scrollbar{display:none;}
+}
 
 /* questions and answers under each tool */
 body.rs .rs-faq{max-width:760px; padding:56px 0 8px;}
@@ -126,10 +132,10 @@ body.rs .rs-faq{max-width:760px; padding:56px 0 8px;}
 .rs-faq summary:hover{color:var(--white);}
 .rs-faq p{margin:0 0 18px; color:var(--grey-mid); font-size:.93rem; line-height:1.65;}
 
-/* home: a short heading, then the three options */
+/* home: a short heading, then the four options */
 body.rs .rs-start{padding:88px 0 36px;}
 .rs-start h1{margin:12px 0 0; font:700 clamp(2.2rem, 4.4vw, 3.4rem)/1.08 var(--font-display); letter-spacing:-.035em; color:var(--white);}
-.rs-options{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:0; padding-bottom:96px;}
+.rs-options{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:0; padding-bottom:96px;}
 .rs-option{display:flex; flex-direction:column; gap:10px; min-height:260px; padding:22px 28px 26px 0; border-top:2px solid var(--line); color:inherit; text-decoration:none;
   transition:border-color .2s ease;}
 .rs-option + .rs-option{padding-left:28px; border-left:1px solid var(--line-soft);}
@@ -141,6 +147,10 @@ body.rs .rs-start{padding:88px 0 36px;}
 .rs-option:hover, .rs-option:focus-visible{border-top-color:var(--white); outline:none;}
 .rs-option:hover em, .rs-option:focus-visible em{color:var(--white);}
 .rs-option:hover em span{transform:translateX(4px);}
+@media (max-width:1080px) and (min-width:901px){
+  .rs-options{grid-template-columns:repeat(2, minmax(0,1fr));}
+  .rs-option:nth-child(3){padding-left:0; border-left:0;}
+}
 @media (max-width:900px){
   body.rs .rs-start{padding:56px 0 24px;}
   .rs-options{grid-template-columns:1fr; padding-bottom:64px;}
@@ -191,9 +201,9 @@ body.rs a, body.rs button, body.rs summary, body.rs label{-webkit-tap-highlight-
 @keyframes rsArrow{0%{transform:translateX(0); opacity:1;} 45%{transform:translateX(14px); opacity:0;} 46%{transform:translateX(-14px); opacity:0;} 100%{transform:translateX(0); opacity:1;}}
 @keyframes rsArrowUp{0%{transform:translate(0,0); opacity:1;} 45%{transform:translate(10px,-10px); opacity:0;} 46%{transform:translate(-10px,10px); opacity:0;} 100%{transform:translate(0,0); opacity:1;}}
 .rs-option:active em{transform:scale(.97);}
-/* the three options fade up one after another when the page opens */
+/* the options fade up one after another when the page opens */
 .rs-option{animation:rsRise .6s var(--ease) both;}
-.rs-option:nth-child(2){animation-delay:.08s;} .rs-option:nth-child(3){animation-delay:.16s;}
+.rs-option:nth-child(2){animation-delay:.08s;} .rs-option:nth-child(3){animation-delay:.16s;} .rs-option:nth-child(4){animation-delay:.24s;}
 @media (prefers-reduced-motion: reduce){
   .rs-option, .rs-option:hover em span{animation:none;}
   .rs-option em::before{transition:none;}

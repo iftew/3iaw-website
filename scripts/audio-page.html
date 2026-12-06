@@ -1,4 +1,4 @@
-<!-- Body of /audio (Audio Converter). scripts/build-pages.ps1 wraps it in the site header and footer and writes audio.html.
+<!-- Body of robloxservice.com/roblox-audio-converter/ (Audio Converter). scripts/build-pages.ps1 wraps it in the robloxservice.com header and footer and writes robloxservice/roblox-audio-converter/index.html.
      The converter runs in the visitor's browser (assets/audio.js); Roblox calls go through the Worker (/api/roblox/*).
      Console layout: a sidebar picks one panel (Convert Audio, History, Tutorial, Roblox Account with the plan);
      the welcome line and the four account cards sit above every panel.
@@ -80,7 +80,7 @@
       <form class="ac-card" id="acForm" novalidate autocomplete="off">
         <div class="ac-card-head ac-term-head">
           <span class="ac-lights" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="ac-term-name">3iaw &mdash; convert</span>
+          <span class="ac-term-name">robloxservice &mdash; convert</span>
           <button type="button" class="ac-link" id="openSettings"><span class="ac-dot" id="connDot"></span><span id="connText">Connect Roblox</span></button>
           <span class="ac-plan-pill" id="cPlan">Free</span>
         </div>
@@ -184,7 +184,7 @@
       <div class="ac-card">
         <div class="ac-card-head ac-term-head">
           <span class="ac-lights" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="ac-term-name">3iaw &mdash; history</span>
+          <span class="ac-term-name">robloxservice &mdash; history</span>
           <div class="ac-filter" id="filter">
             <button type="button" class="on" data-f="all">All</button><button type="button" data-f="Approved">Approved</button>
             <button type="button" data-f="Reviewing">Reviewing</button><button type="button" data-f="failed">Failed</button>
@@ -199,7 +199,7 @@
       <div class="ac-card ac-play" id="playback" hidden>
         <div class="ac-card-head ac-term-head">
           <span class="ac-lights" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="ac-term-name">3iaw &mdash; in-game playback</span>
+          <span class="ac-term-name">robloxservice &mdash; in-game playback</span>
           <span class="ac-plan-pill" id="playPill">PlaybackSpeed</span>
         </div>
         <div class="ac-play-body">
@@ -270,7 +270,7 @@ sound:Play()</code></pre>
         <form class="ac-card ac-term" id="settingsForm">
           <div class="ac-card-head ac-term-head">
             <span class="ac-lights" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="ac-term-name">3iaw &mdash; roblox account</span>
+            <span class="ac-term-name">robloxservice &mdash; roblox account</span>
             <a class="ac-term-link" href="https://create.roblox.com/dashboard/credentials" target="_blank" rel="noopener">Create API key on Roblox Creator Hub <span aria-hidden="true">&#8599;</span></a>
           </div>
           <div class="ac-dialog-body">
@@ -283,13 +283,13 @@ sound:Play()</code></pre>
             <ol class="ac-guide">
               <li>Open <a href="https://create.roblox.com/dashboard/credentials" target="_blank" rel="noopener">create.roblox.com &rarr; Credentials</a> and create an API key.</li>
               <li>Add the <b>Assets</b> API with <b>Read</b> and <b>Write</b>.</li>
-              <li>Under Accepted IP Addresses, add <code>0.0.0.0/0</code>. Uploads are sent from 3iaw.com's server, not your PC, so this is required.</li>
+              <li>Under Accepted IP Addresses, add <code>0.0.0.0/0</code>. Uploads are sent from robloxservice.com's server, not your PC, so this is required.</li>
               <li>Save, then copy the key and paste it below.</li>
             </ol>
             <label class="field"><span>API key <em id="keyHint"></em></span><input type="password" id="apiKey" placeholder="paste to set or replace" autocomplete="off"></label>
             <label class="field"><span id="creatorLbl">Username or user ID</span><input type="text" id="creatorId" placeholder="username, ID or profile link"></label>
             <label class="ac-check"><input type="checkbox" id="remember" checked> Remember on this device</label>
-            <p class="ac-small">The key is kept in this browser and sent to Roblox (through 3iaw.com) only when you upload or check a status. 3iaw.com never stores it.</p>
+            <p class="ac-small">The key is kept in this browser and sent to Roblox (through robloxservice.com) only when you upload or check a status. robloxservice.com never stores it.</p>
             <p class="form-status err" id="settingsErr" role="alert"></p>
           </div>
           <div class="ac-dialog-foot">

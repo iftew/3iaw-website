@@ -1,4 +1,5 @@
 // Server side of 3iaw.com on Cloudflare Workers. Everything that isn't /api/* is a static file from the repo.
+// The Audio Converter's /api/* calls (roblox, auth, plan-order, youtube) are answered on robloxservice.com, where the converter lives.
 //
 //   GET    /api/roblox-stats        live names, icons, thumbnails, visits and favorites of the games
 //   GET    /api/reviews             all reviews, newest first
@@ -236,7 +237,7 @@ async function placeOrder(req, env) {
   if (!['Robux', 'bKash', 'Nagad'].includes(order.payment)) return json({ error: 'Pick a payment method.' }, 400);
   if (order.item === 'Custom UGC' && order.payment === 'Robux') return json({ error: 'UGC is paid with bKash or Nagad.' }, 400);
   // plans belong to a Discord account, so they're bought inside the Audio Converter while logged in
-  if (PLANS[order.item]) return json({ error: 'Buy Audio Converter plans on 3iaw.com/audio, logged in with Discord.' }, 400);
+  if (PLANS[order.item]) return json({ error: 'Buy Audio Converter plans on robloxservice.com/roblox-audio-converter, logged in with Discord.' }, 400);
   if (!EMAIL_RE.test(order.email)) return json({ error: 'Enter a correct email address.' }, 400);
   if (!order.username) return json({ error: 'Enter your Roblox username.' }, 400);
   if (order.payment !== 'Robux' && !order.transactionId) return json({ error: 'Enter the transaction ID from your receipt.' }, 400);
@@ -455,7 +456,7 @@ async function youtubeAudio(req, env) {
   return new Response(length ? res.body : capped(res.body, YT_MAX_BYTES), { status: 200, headers });
 }
 
-// ---------- Audio Converter (/audio): Roblox Open Cloud calls for the visitor ----------
+// ---------- Audio Converter (robloxservice.com/roblox-audio-converter/): Roblox Open Cloud calls for the visitor ----------
 // Browsers can't call apis.roblox.com directly (no CORS), so the page sends its calls here and they are
 // passed on unchanged. The visitor's own API key comes in the X-Roblox-Key header; it is never stored or logged.
 // Only these fixed Roblox endpoints can be reached, and only from pages on this site.
@@ -554,10 +555,10 @@ async function planStatus(env, creator) {
 
 // ---------- Discord login (for the Audio Converter) ----------
 // Settings (wrangler.jsonc vars + a Cloudflare secret): DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET.
-// The Discord app's redirect must be https://3iaw.com/api/auth/callback. Only the "identify" scope is used:
+// The Discord app's redirect must be https://robloxservice.com/api/auth/callback. Only the "identify" scope is used:
 // the site learns the Discord user ID, username and avatar, nothing else.
 const SESSION_DAYS = 30;
-const REDIRECT_URI = 'https://3iaw.com/api/auth/callback';
+const REDIRECT_URI = 'https://robloxservice.com/api/auth/callback';
 
 function cookie(req, name) {
   const m = (req.headers.get('cookie') || '').match(new RegExp('(?:^|;\\s*)' + name + '=([^;]+)'));
@@ -583,7 +584,7 @@ async function auth(req, env, path) {
     return new Response(null, { status: 302, headers: { Location: to.toString(), 'Set-Cookie': setCookie('oauth_state', state, 600) } });
   }
   if (path === '/api/auth/callback') {
-    const back = (q) => new Response(null, { status: 302, headers: { Location: '/audio' + q, 'Set-Cookie': setCookie('oauth_state', '', 0) } });
+    const back = (q) => new Response(null, { status: 302, headers: { Location: '/roblox-audio-converter/' + q, 'Set-Cookie': setCookie('oauth_state', '', 0) } });
     const code = url.searchParams.get('code');
     if (!code || !url.searchParams.get('state') || url.searchParams.get('state') !== cookie(req, 'oauth_state')) return back('?login=failed');
     try {
@@ -655,7 +656,7 @@ async function planOrder(req, env) {
   order.date = new Date().toISOString();
   await env.DATA.put('order:' + orderId, JSON.stringify(order));
   await notifyOwner(env, 'New plan order ' + orderId + ': ' + order.item + ' (' + order.price + ')', [
-    'New Audio Converter plan on 3iaw.com',
+    'New Audio Converter plan on robloxservice.com',
     '',
     'Order ID:        ' + orderId,
     'Plan:            ' + order.item + ' (' + PLANS[order.item] + ' days)',
@@ -801,6 +802,11 @@ async function robloxService(req, env, url) {
   if (moved) return Response.redirect(url.origin + moved + url.search, 301);
   if (p === '/api/experience') return experienceImages(url);
   if (p === '/api/image') return rbxImage(url);
+  // the Audio Converter (robloxservice/roblox-audio-converter/)
+  if (p === '/api/youtube') return youtubeAudio(req, env);
+  if (p.startsWith('/api/roblox/')) return robloxAudio(req, env, p);
+  if (p.startsWith('/api/auth/')) return auth(req, env, p);
+  if (p === '/api/plan-order') return planOrder(req, env);
   if (p.startsWith('/api/')) return json({ error: 'Not found.' }, 404);
   if (!p.startsWith('/assets/')) {   // robloxservice.com has its own favicon, icons and logo
     // folders end with "/" so their index.html is served without a redirect
@@ -821,10 +827,10 @@ export default {
     if (RS_HOSTS.includes(url.hostname)) return robloxService(req, env, url);
     const path = url.pathname;
     if (path === '/robloxservice' || path.startsWith('/robloxservice/')) return new Response('Not found', { status: 404 });
-    if (path === '/api/youtube') return youtubeAudio(req, env);
-    if (path.startsWith('/api/roblox/')) return robloxAudio(req, env, path);
-    if (path.startsWith('/api/auth/')) return auth(req, env, path);
-    if (path === '/api/plan-order') return planOrder(req, env);
+    // the Audio Converter moved to robloxservice.com; old 3iaw.com links keep working
+    if (['/audio', '/audio.html', '/roblox-audio-converter', '/roblox-audio-converter/', '/roblox-audio-converter.html'].includes(path)) {
+      return Response.redirect('https://robloxservice.com/roblox-audio-converter/' + url.search, 301);
+    }
     if (path === '/api/roblox-stats') return robloxStats();
     if (path === '/api/reviews') return reviews(req, env);
     if (path === '/api/order') return placeOrder(req, env);

@@ -3,7 +3,9 @@
 #   systems.html         all systems (/systems)
 #   ugc.html             custom UGC (/ugc)
 #   games.html           the Roblox games (/games)
-#   audio.html           the Audio Converter (/audio), from scripts/audio-page.html
+#   robloxservice/roblox-audio-converter/index.html
+#                        the Audio Converter, served at robloxservice.com/roblox-audio-converter/ (from scripts/audio-page.html);
+#                        on 3iaw.com only the homepage button links to it
 #   sitemap.xml          every page above plus the homepage
 # Run it after changing systems, UGC or games on the homepage, then commit the results:
 #   powershell -ExecutionPolicy Bypass -File scripts\build-pages.ps1
@@ -84,10 +86,6 @@ function Page([string]$path, [string]$title, [string]$description, [string]$acti
     $cls = if ($link[0] -eq $active) { ' class="active" aria-current="page"' } else { '' }
     $nav += '      <li><a href="' + $link[0] + '"' + $cls + '>' + $link[1] + "</a></li>`n"
   }
-  # the Audio Converter tab sits top left and opens in its own browser tab; the converter's own page (/audio) has none
-  $toolAttr = ' class="tool-tab" target="_blank" rel="noopener"'
-  $toolTab = '<a href="/audio"' + $toolAttr + '><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 18V6l11-2v12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="16" r="3" stroke="currentColor" stroke-width="2"/></svg>Audio Converter</a>'
-  if ($active -eq '/audio') { $toolTab = '' }
   $nav += '      <li><a href="/#contact" class="nav-cta">Contact</a></li>'
   $t = Html $title; $d = Html $description
   return @"
@@ -133,9 +131,7 @@ $extraHead
 </head>
 <body class="subpage">
 <header id="siteHeader">
-  <div class="brand-wrap">
-    $toolTab
-  </div>
+  <div class="brand-wrap"></div>
   <button class="nav-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="siteNav"><span></span></button>
   <nav id="siteNav" aria-label="Main">
     <ul>
@@ -310,10 +306,73 @@ $body = @"
 $pages += @{ Path = '/games'; Priority = '0.8' }
 Save 'games.html' (Page '/games' 'Roblox Games by 3Iaw: Bangali Hood, Bangla Town & More' 'Roblox games by 3Iaw: Bangali Era, Ondhokar, CTG CITY and Bangla Beach Hangout, plus developer work on Bangali Hood, Bangla Town, Mystic Hangout and more.' '/games' $body '' '')
 
-# ---------- Audio Converter (/audio): body is scripts/audio-page.html, the tool is assets/audio.js ----------
+# ---------- Audio Converter: lives on robloxservice.com/roblox-audio-converter/ (body is scripts/audio-page.html, the tool is assets/audio.js) ----------
+# It is framed like the other robloxservice.com pages (rs.css header and footer), not like 3iaw.com, and is not in 3iaw.com's sitemap.
 $audioBody = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'audio-page.html'), $utf8)
-$pages += @{ Path = '/audio'; Priority = '0.7' }
-Save 'audio.html' (Page '/audio' 'Roblox Audio Converter: Speed, Pitch & Upload | 3Iaw' 'Free Roblox audio converter: change the speed and pitch of an audio file, add nightcore, slowed or sped up effects, and upload it to your Roblox account.' '/audio' $audioBody '<link rel="stylesheet" href="/assets/audio.css">' '<script type="module" src="/assets/audio.js"></script>')
+$rsUrl = 'https://robloxservice.com/roblox-audio-converter/'
+$rsTitle = 'Roblox Audio Converter: Speed, Pitch &amp; Upload | robloxservice.com'
+$rsDesc = 'Free Roblox audio converter: change the speed and pitch of an audio file, add nightcore, slowed or sped up effects, and upload it to your Roblox account.'
+Save 'robloxservice\roblox-audio-converter\index.html' @"
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- made by scripts/build-pages.ps1 from scripts/audio-page.html: edit that file, then rerun the script -->
+<title>$rsTitle</title>
+<meta name="description" content="$rsDesc">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#09090c">
+<link rel="canonical" href="$rsUrl">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="robloxservice.com">
+<meta property="og:url" content="$rsUrl">
+<meta property="og:title" content="$rsTitle">
+<meta property="og:description" content="$rsDesc">
+<meta property="og:image" content="https://robloxservice.com/og/og-home.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="$rsTitle">
+<meta name="twitter:description" content="$rsDesc">
+<meta name="twitter:image" content="https://robloxservice.com/og/og-home.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/rs.css">
+<link rel="stylesheet" href="/assets/audio.css">
+</head>
+<body class="rs rs-audio">
+<header class="rs-top">
+  <a class="rs-logo" href="/" aria-label="robloxservice.com home"><img src="/favicon.svg" alt="" width="28" height="28">robloxservice<span>.com</span></a>
+  <div class="rs-nav" role="navigation" aria-label="Main">
+    <a class="rs-home" href="/">Home</a>
+    <a href="/roblox-clothing-previewer/"><span class="rs-long">Roblox </span>Clothing<span class="rs-xs"> Previewer</span></a>
+    <a href="/roblox-game-images/"><span class="rs-long">Roblox </span><span class="rs-xs">Game </span>Images</a>
+    <a href="/roblox-audio-converter/" aria-current="page"><span class="rs-long">Roblox </span>Audio<span class="rs-xs"> Converter</span></a>
+    <a class="rs-ext" href="https://3iaw.com" target="_blank" rel="noopener">3iaw.com &#8599;</a>
+  </div>
+</header>
+
+<main>
+$audioBody
+</main>
+
+<footer class="rs-foot">
+  <span>&copy; <span id="year">2026</span> 3Iaw &middot; <a href="https://3iaw.com" target="_blank" rel="noopener">3iaw.com</a></span>
+  <span>Not affiliated with or endorsed by Roblox Corporation.</span>
+</footer>
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+<script type="module" src="/assets/audio.js"></script>
+</body>
+</html>
+"@
 
 # ---------- sitemap ----------
 $ugcImages = ([regex]::Matches($ugcGrid, 'src="(assets/ugc/[^"]+\.png)"') | ForEach-Object { "    <image:image><image:loc>$site/$($_.Groups[1].Value)</image:loc></image:image>" }) -join "`n"
