@@ -110,3 +110,18 @@ body.rs .rs-panel{padding-top:56px;}
   .rs-inline{flex-direction:column;}
 }
 .rs-points[hidden]{display:none !important;}
+
+/* short names in the top bar on phones: "Clothing Previewer", "Game Images" */
+@media (max-width:640px){ .rs-top .rs-nav .rs-long{display:none;} }
+
+/* questions and answers under each tool */
+body.rs .rs-faq{max-width:760px; padding:56px 0 8px;}
+.rs-faq h2{margin:0 0 12px; font:600 1.25rem var(--font-display); letter-spacing:-.02em; color:var(--white);}
+.rs-faq details{border-top:1px solid var(--line-soft);}
+.rs-faq details:last-child{border-bottom:1px solid var(--line-soft);}
+.rs-faq summary{display:flex; justify-content:space-between; gap:16px; padding:16px 0; cursor:pointer; list-style:none; font:500 .98rem var(--font-body); color:var(--grey-light);}
+.rs-faq summary::-webkit-details-marker{display:none;}
+.rs-faq summary::after{content:"+"; flex:none; color:var(--grey-dim); font-weight:400;}
+.rs-faq details[open] summary::after{content:"\2212";}
+.rs-faq summary:hover{color:var(--white);}
+.rs-faq p{margin:0 0 18px; color:var(--grey-mid); font-size:.93rem; line-height:1.65;}
