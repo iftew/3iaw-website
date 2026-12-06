@@ -226,6 +226,14 @@ body.rs a, body.rs button, body.rs summary, body.rs label{-webkit-tap-highlight-
   animation:rsType 1.2s steps(30, end) .1s forwards, rsCaret .8s step-end 1.3s 3 forwards;}
 @keyframes rsType{to{max-width:24em;}}
 @keyframes rsCaret{50%{border-right-color:transparent;} to{border-right-color:transparent;}}
+/* heading cycling through the options (script in index.html): words leave upwards, the next phrase rises in */
+.rs-reveal.next .w > span{animation-delay:calc(var(--i) * .07s);}
+.rs-reveal.out .w > span{animation:rsWordOut .42s cubic-bezier(.55,0,.75,.2) forwards; animation-delay:calc(var(--i) * .05s);}
+@keyframes rsWordOut{from{transform:none; filter:none; opacity:1;} to{transform:translateY(-105%); filter:blur(8px); opacity:0;}}
+.rs-probe{position:absolute; visibility:hidden; pointer-events:none; left:0; top:0;}
+.rs-start{position:relative;}
+.rs-option.is-on{border-top-color:var(--white);}
+.rs-option.is-on em{color:var(--white);}
 @media (prefers-reduced-motion: reduce){
   .rs-reveal .w > span, .rs-dot, .rs-type > span{animation:none; transform:none; filter:none; opacity:1; max-width:none; border-right:0;}
   .rs-dot::after{animation:none;}
@@ -237,3 +245,10 @@ body.rs a, body.rs button, body.rs summary, body.rs label{-webkit-tap-highlight-
 .rs-logo:hover img{transform:rotate(-6deg) scale(1.05);}
 .rs-logo span{margin-left:-10px;}
 @media (max-width:400px){ .rs-logo img{width:24px; height:24px;} }
+
+/* home: one plain sentence about the site under the options */
+.rs-about{max-width:680px; margin:-56px 0 72px; color:var(--grey-dim); font-size:.92rem; line-height:1.7;}
+.rs-about b{color:var(--grey-light); font-weight:600;}
+.rs-about a{color:var(--grey-mid); text-decoration:underline; text-underline-offset:3px;}
+.rs-about a:hover{color:var(--white);}
+@media (max-width:900px){ .rs-about{margin:-32px 0 56px;} }

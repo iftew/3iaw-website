@@ -33,20 +33,28 @@
  "@context": "https://schema.org",
  "@graph": [
   {
+   "@type": "Person",
+   "@id": "https://3iaw.com/#person",
+   "name": "3Iaw",
+   "url": "https://3iaw.com",
+   "jobTitle": "Roblox Developer"
+  },
+  {
    "@type": "Organization",
+   "@id": "https://robloxservice.com/#org",
    "name": "robloxservice.com",
+   "alternateName": ["robloxservice", "Roblox Service tools"],
    "url": "https://robloxservice.com/",
-   "logo": "https://robloxservice.com/brand/logo-1024.png"
+   "logo": "https://robloxservice.com/brand/logo-1024.png",
+   "description": "robloxservice.com is a free set of Roblox creator tools made by 3Iaw: the Roblox Audio Converter, Roblox Clothing Previewer and Roblox Game Images.",
+   "founder": { "@id": "https://3iaw.com/#person" }
   },
   {
    "@type": "WebSite",
    "name": "robloxservice.com",
+   "alternateName": "robloxservice",
    "url": "https://robloxservice.com/",
-   "publisher": {
-    "@type": "Person",
-    "name": "3Iaw",
-    "url": "https://3iaw.com"
-   },
+   "publisher": { "@id": "https://robloxservice.com/#org" },
    "description": "Free tools for Roblox creators: the Roblox Audio Converter, Roblox Clothing Previewer, Roblox Game Images and more."
   },
   {
@@ -97,7 +105,7 @@
 <main class="rs-main">
   <section class="rs-start">
     <span class="rs-kicker rs-type" aria-label="Free tools for Roblox creators"><span aria-hidden="true">Free tools for Roblox creators</span></span>
-    <h1 class="rs-reveal" aria-label="Pick a tool to open"><span class="w"><span style="--i:0">Pick</span></span> <span class="w"><span style="--i:1">a</span></span> <span class="w"><span style="--i:2">tool</span></span> <span class="w"><span style="--i:3">to</span></span> <span class="w"><span style="--i:4">open</span></span></h1>
+    <h1 class="rs-reveal" id="rsHead" aria-label="Pick a tool to open: Bypass Roblox Audio, Preview &amp; Edit Roblox Clothing, Download Roblox Images, Systems &amp; Services"><span class="w"><span style="--i:0">Pick</span></span> <span class="w"><span style="--i:1">a</span></span> <span class="w"><span style="--i:2">tool</span></span> <span class="w"><span style="--i:3">to</span></span> <span class="w"><span style="--i:4">open</span></span></h1>
   </section>
 
   <!-- the options; each opens its own page, the same as the links in the header -->
@@ -127,6 +135,9 @@
       <em>Visit <span aria-hidden="true">&#8599;</span></em>
     </a>
   </div>
+
+  <!-- who is behind the site, in plain words, so search engines learn "robloxservice" is a name -->
+  <p class="rs-about"><b>robloxservice.com</b> is a free set of Roblox creator tools made by 3Iaw, a Roblox developer (<a href="https://3iaw.com" target="_blank" rel="noopener">3iaw.com</a>): the <a href="/roblox-audio-converter/">Roblox Audio Converter</a>, the <a href="/roblox-clothing-previewer/">Roblox Clothing Previewer</a> and <a href="/roblox-game-images/">Roblox Game Images</a>. It is not run by Roblox Corporation.</p>
 </main>
 
 <footer class="rs-foot">
@@ -134,5 +145,54 @@
   <span>Not affiliated with or endorsed by Roblox Corporation.</span>
 </footer>
 <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+<script>
+// home heading: after "Pick a tool to open" it cycles through the four options, each rising in word by word
+// (the same animation as the first heading), and the matching option below lights up
+(function () {
+  var head = document.getElementById('rsHead');
+  var cards = document.querySelectorAll('.rs-option');
+  if (!head || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var phrases = ['Bypass Roblox Audio', 'Preview & Edit Roblox Clothing', 'Download Roblox Images', 'Systems & Services'];
+  var HOLD = 2600, i = -1;
+
+  function fill(el, text) {
+    el.textContent = '';
+    text.split(' ').forEach(function (word, n) {
+      if (n) el.appendChild(document.createTextNode(' '));
+      var w = document.createElement('span'), s = document.createElement('span');
+      w.className = 'w'; s.style.setProperty('--i', n); s.textContent = word;
+      w.appendChild(s); el.appendChild(w);
+    });
+  }
+  // the heading keeps the height of its tallest phrase, so the options below don't jump
+  function fitHeight() {
+    var probe = head.cloneNode(false);
+    probe.removeAttribute('id');
+    probe.className = 'rs-reveal rs-probe';
+    probe.style.width = head.offsetWidth + 'px';
+    head.parentNode.appendChild(probe);
+    var tallest = 0;
+    ['Pick a tool to open'].concat(phrases).forEach(function (t) { fill(probe, t); tallest = Math.max(tallest, probe.offsetHeight); });
+    probe.remove();
+    head.style.minHeight = tallest + 'px';
+  }
+  function light(n) { cards.forEach(function (c, k) { c.classList.toggle('is-on', k === n); }); }
+  function next() {
+    head.classList.add('out');
+    var words = head.querySelectorAll('.w').length;
+    setTimeout(function () {
+      i = (i + 1) % phrases.length;
+      head.classList.remove('out');
+      head.classList.add('next');
+      fill(head, phrases[i]);
+      light(i);
+      setTimeout(next, HOLD + phrases[i].split(' ').length * 70 + 700);
+    }, 420 + words * 50);
+  }
+  fitHeight();
+  addEventListener('resize', fitHeight);
+  setTimeout(next, 1400 + HOLD);
+})();
+</script>
 </body>
 </html>
