@@ -15,16 +15,22 @@
 (function () {
   var to = 'https://robloxservice.com/roblox-audio-converter/';
   var q = new URLSearchParams(location.search);
-  var again = q.has('bring');
-  q.delete('bring');
+  var again = q.has('bring'), tried = q.has('tried');
+  q.delete('bring'); q.delete('tried');
   if (String(q)) to += '?' + q;
+  // 3iaw.com and www.3iaw.com keep separate saved data; with nothing here, look on the other one once
+  var other = { '3iaw.com': 'www.3iaw.com', 'www.3iaw.com': '3iaw.com' }[location.hostname];
   try {
     if (again || !localStorage.getItem('ac.moved')) {
       var data = {}, n = 0;
       ['ac.jobs', 'ac.cfg', 'ac.key', 'ac.profiles', 'ac.lang', 'ac-last-speed'].forEach(function (k) {
         var v = localStorage.getItem(k);
-        if (v !== null) { data[k] = v; n++; }
+        if (v !== null && v !== '[]' && v !== '{}') { data[k] = v; n++; }
       });
+      if (!n && other && !tried) {
+        location.replace('https://' + other + '/roblox-audio-converter?bring=1&tried=1' + (String(q) ? '&' + q : ''));
+        return;
+      }
       if (n) {
         var b64 = btoa(unescape(encodeURIComponent(JSON.stringify(data)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
         to += '#import=' + b64;
