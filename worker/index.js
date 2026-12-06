@@ -355,7 +355,6 @@ async function orders(req, env) {
 // The helper only answers requests that carry the token in the secret YOUTUBE_HELPER_TOKEN.
 const YT_HELPER = 'https://yt.3iaw.com';
 const YT_MAX_BYTES = 40 * 1024 * 1024; // about 40 minutes; the browser has to download and decode all of it (the helper has the same limit)
-const YT_PER_HOUR = 3; // YouTube links per visitor per hour
 const YT_OFFLINE = 'YouTube links are offline right now. Upload the audio file instead, or try again later.';
 
 const tooLong = (bytes) =>
@@ -392,22 +391,6 @@ async function youtubeAudio(req, env) {
 
   const token = String(env.YOUTUBE_HELPER_TOKEN || '');
   if (!token) return json({ error: 'YouTube links are not set up yet. Upload the audio file instead.' }, 503);
-
-  // each visitor gets YT_PER_HOUR links an hour, so one person can't use up the PC's daily YouTube allowance
-  // (the helper has its own daily cap). KV key yt:<hashed IP>:<hour>, gone after two hours.
-  if (env.DATA) {
-    const ip = req.headers.get('cf-connecting-ip') || 'unknown';
-    const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('yt|' + ip)))]
-      .slice(0, 12).map((b) => b.toString(16).padStart(2, '0')).join('');
-    const hour = Math.floor(Date.now() / 3600000);
-    const key = `yt:${hash}:${hour}`;
-    const used = Number(await env.DATA.get(key)) || 0;
-    if (used >= YT_PER_HOUR) {
-      const minutes = Math.max(1, Math.ceil(((hour + 1) * 3600000 - Date.now()) / 60000));
-      return json({ error: `You've used your ${YT_PER_HOUR} YouTube links for this hour. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}, or upload the audio file instead.` }, 429);
-    }
-    await env.DATA.put(key, String(used + 1), { expirationTtl: 7200 });
-  }
 
   // the helper downloads the audio from YouTube first and answers after that, so long videos take a while
   const giveUp = new AbortController();
