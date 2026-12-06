@@ -802,7 +802,7 @@ async function robloxService(req, env, url) {
   if (p === '/api/experience') return experienceImages(url);
   if (p === '/api/image') return rbxImage(url);
   if (p.startsWith('/api/')) return json({ error: 'Not found.' }, 404);
-  if (!p.startsWith('/assets/') && p !== '/favicon.ico') {
+  if (!p.startsWith('/assets/')) {   // robloxservice.com has its own favicon, icons and logo
     // folders end with "/" so their index.html is served without a redirect
     if (!p.endsWith('/') && !/\.[a-z0-9]+$/i.test(p)) return Response.redirect(url.origin + p + '/' + url.search, 301);
     p = '/robloxservice' + p;

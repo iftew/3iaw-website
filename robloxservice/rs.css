@@ -220,3 +220,10 @@ body.rs a, body.rs button, body.rs summary, body.rs label{-webkit-tap-highlight-
   .rs-reveal .w > span, .rs-dot, .rs-type > span{animation:none; transform:none; filter:none; opacity:1; max-width:none; border-right:0;}
   .rs-dot::after{animation:none;}
 }
+
+/* logo mark next to the wordmark */
+.rs-logo{align-items:center !important; gap:10px;}
+.rs-logo img{display:block; width:28px; height:28px; border-radius:8px; flex:none; transition:transform .3s var(--ease);}
+.rs-logo:hover img{transform:rotate(-6deg) scale(1.05);}
+.rs-logo span{margin-left:-10px;}
+@media (max-width:400px){ .rs-logo img{width:24px; height:24px;} }
