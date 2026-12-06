@@ -1,4 +1,4 @@
-// Roblox game image downloader (robloxservice.com/experience/).
+// Roblox game image downloader (robloxservice.com/roblox-game-images/).
 // The Worker looks the experience up (/api/experience) and hands images back as files (/api/image),
 // because Roblox's APIs don't answer browsers on other sites.
 (() => {

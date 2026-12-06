@@ -1,4 +1,4 @@
-// Clothing Previewer (robloxservice.com/clothing/). Everything runs in the browser: the PNGs are read locally,
+// Clothing Previewer (robloxservice.com/roblox-clothing-previewer/). Everything runs in the browser: the PNGs are read locally,
 // cut into the classic 585x559 template regions and painted onto an R6-style avatar (Three.js):
 // a headless R6 body: soft-edged torso, arms and legs in R6 proportions.
 import * as THREE from 'three';

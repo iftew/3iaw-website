@@ -796,6 +796,9 @@ async function rbxImage(url) {
 async function robloxService(req, env, url) {
   if (url.hostname.startsWith('www.')) return Response.redirect('https://robloxservice.com' + url.pathname + url.search, 301);
   let p = url.pathname;
+  // the tools' first addresses, kept working for old links and search results
+  const moved = { '/clothing': '/roblox-clothing-previewer/', '/experience': '/roblox-game-images/' }[p.replace(/\/$/, '')];
+  if (moved) return Response.redirect(url.origin + moved + url.search, 301);
   if (p === '/api/experience') return experienceImages(url);
   if (p === '/api/image') return rbxImage(url);
   if (p.startsWith('/api/')) return json({ error: 'Not found.' }, 404);
