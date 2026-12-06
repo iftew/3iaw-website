@@ -16,6 +16,8 @@ const WORDS = {
   'Log in': 'লগ ইন',
   // welcome + cards
   'Welcome': 'স্বাগতম',
+  'Used the converter on 3iaw.com before?': 'আগে 3iaw.com-এ কনভার্টার ব্যবহার করেছেন?',
+  'Bring that history here': 'সেই ইতিহাস এখানে আনুন',
   'Convert audio and upload it to your Roblox account. Everything is processed in your own browser.': 'অডিও কনভার্ট করে আপনার Roblox অ্যাকাউন্টে আপলোড করুন। সব কাজ আপনার নিজের ব্রাউজারেই হয়।',
   'Discord account': 'Discord অ্যাকাউন্ট',
   'Roblox account': 'Roblox অ্যাকাউন্ট',

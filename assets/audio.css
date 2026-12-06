@@ -235,6 +235,8 @@
 /* ---------- premium layer: welcome, account cards, glow, motion ---------- */
 .ac-panel{max-width:980px;}
 .ac-hello{margin:0 0 1.4rem; max-width:980px;}
+.ac-h1{margin:0 0 .6rem; font:500 .75rem var(--font-mono); text-transform:uppercase; letter-spacing:.12em; color:var(--grey-dim);}
+.ac-note a{color:var(--grey-light);}
 .ac-welcome{margin:0; font:700 clamp(2rem, 4.2vw, 3rem)/1.05 var(--font-display); letter-spacing:-.04em; text-transform:uppercase;
   background:linear-gradient(100deg, #fff 0%, #fff 35%, #8d8d96 50%, #fff 65%, #fff 100%); background-size:250% 100%;
   -webkit-background-clip:text; background-clip:text; color:transparent; animation:acShine 6s ease-in-out infinite;}

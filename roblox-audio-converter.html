@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- The Audio Converter moved to robloxservice.com. This page (3iaw.com/roblox-audio-converter, also reached from
+     /audio and the homepage button) sends the visitor there. What the converter saved in this browser under 3iaw.com
+     (history, Roblox account, language, last speed) can't be read by robloxservice.com, so it goes along in the
+     address after #import= (the part after # is never sent to a server). assets/audio-import.js on robloxservice.com
+     reads it. It is sent once; ?bring=1 (the link in the converter's History) sends it again. -->
+<title>Roblox Audio Converter moved to robloxservice.com</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://robloxservice.com/roblox-audio-converter/">
+<script>
+(function () {
+  var to = 'https://robloxservice.com/roblox-audio-converter/';
+  var q = new URLSearchParams(location.search);
+  var again = q.has('bring');
+  q.delete('bring');
+  if (String(q)) to += '?' + q;
+  try {
+    if (again || !localStorage.getItem('ac.moved')) {
+      var data = {}, n = 0;
+      ['ac.jobs', 'ac.cfg', 'ac.key', 'ac.profiles', 'ac.lang', 'ac-last-speed'].forEach(function (k) {
+        var v = localStorage.getItem(k);
+        if (v !== null) { data[k] = v; n++; }
+      });
+      if (n) {
+        var b64 = btoa(unescape(encodeURIComponent(JSON.stringify(data)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        to += '#import=' + b64;
+      }
+      localStorage.setItem('ac.moved', '1');
+    }
+  } catch (e) { /* no storage: just go */ }
+  location.replace(to);
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0;url=https://robloxservice.com/roblox-audio-converter/"></noscript>
+<style>
+  body{margin:0; min-height:100vh; display:grid; place-items:center; background:#0a0a0c; color:#b5b5bd; font:15px/1.6 system-ui, sans-serif; padding:0 16px;}
+  a{color:#fff;}
+</style>
+</head>
+<body>
+<p>The Audio Converter moved to <a href="https://robloxservice.com/roblox-audio-converter/">robloxservice.com</a>. Taking you there with your history&hellip;</p>
+</body>
+</html>

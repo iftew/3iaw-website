@@ -810,9 +810,10 @@ export default {
     if (RS_HOSTS.includes(url.hostname)) return robloxService(req, env, url);
     const path = url.pathname;
     if (path === '/robloxservice' || path.startsWith('/robloxservice/')) return new Response('Not found', { status: 404 });
-    // the Audio Converter moved to robloxservice.com; old 3iaw.com links keep working
-    if (['/audio', '/audio.html', '/roblox-audio-converter', '/roblox-audio-converter/', '/roblox-audio-converter.html'].includes(path)) {
-      return Response.redirect('https://robloxservice.com/roblox-audio-converter/' + url.search, 301);
+    // the Audio Converter moved to robloxservice.com. Old links land on /roblox-audio-converter
+    // (roblox-audio-converter.html), which sends the visitor there with what the converter saved in their browser.
+    if (['/audio', '/audio.html', '/roblox-audio-converter/'].includes(path)) {
+      return Response.redirect(url.origin + '/roblox-audio-converter' + url.search, 301);
     }
     if (path === '/api/roblox-stats') return robloxStats();
     if (path === '/api/reviews') return reviews(req, env);
