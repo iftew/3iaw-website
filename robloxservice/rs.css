@@ -2,6 +2,10 @@
    Colours and fonts come from /assets/site.css (the 3iaw.com theme); everything here is plain on purpose. */
 
 body.rs{min-height:100vh; display:flex; flex-direction:column; background:var(--void); color:var(--grey-light);}
+/* the Audio Converter's grid (.grid-bg in assets/site.css) behind every page, so all the tools look alike;
+   on the converter the page grid replaces the console's own, so the lines run on without a seam */
+body.rs{background-image:linear-gradient(var(--line-soft) 1px, transparent 1px), linear-gradient(90deg, var(--line-soft) 1px, transparent 1px); background-size:48px 48px;}
+body.rs .ac-console.grid-bg{background-image:none;}
 /* 3iaw.com pads and underlines every <section>; these pages lay out their own */
 body.rs section{padding:0; border-bottom:0; background-color:transparent;}
 
