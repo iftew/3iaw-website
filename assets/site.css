@@ -216,13 +216,6 @@ nav a.active{color:var(--white); background:rgba(255,255,255,.08);}
   background: radial-gradient(ellipse 50% 45% at 22% 42%, rgba(255,255,255,.05), transparent 70%);
 }
 .hero-copy{position:relative; z-index:3; max-width:760px;}
-.status-pill{
-  display:inline-flex; align-items:center; gap:.55rem;
-  padding:.4rem .85rem .4rem .7rem; margin-bottom:1.4rem;
-  border:1px solid var(--line); border-radius:999px;
-  background:rgba(19,19,22,.7); backdrop-filter:blur(6px);
-  font-size:.82rem; color:var(--grey-light); font-weight:500;
-}
 .status-dot{width:8px; height:8px; border-radius:50%; background:var(--ok); position:relative;}
 .status-dot::after{
   content:""; position:absolute; inset:0; border-radius:50%; background:var(--ok);
@@ -996,7 +989,6 @@ footer a:hover{color:var(--white);}
   header, header.scrolled{padding:14px 20px;}
   section{padding:4rem 20px;}
   .hero{padding:3.5rem 20px 4.5rem; min-height:auto;}
-  .status-pill{font-size:.78rem; margin-bottom:1.1rem;}
   .hero-sub{font-size:1rem; margin-bottom:1.6rem;}
   .hero-cta{flex-direction:column; align-items:stretch; gap:.7rem;}
   .hero-cta .btn{justify-content:center;}
