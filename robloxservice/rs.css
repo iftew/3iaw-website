@@ -125,3 +125,25 @@ body.rs .rs-faq{max-width:760px; padding:56px 0 8px;}
 .rs-faq details[open] summary::after{content:"\2212";}
 .rs-faq summary:hover{color:var(--white);}
 .rs-faq p{margin:0 0 18px; color:var(--grey-mid); font-size:.93rem; line-height:1.65;}
+
+/* home: a short heading, then the three options */
+body.rs .rs-start{padding:88px 0 36px;}
+.rs-start h1{margin:12px 0 0; font:700 clamp(2.2rem, 4.4vw, 3.4rem)/1.08 var(--font-display); letter-spacing:-.035em; color:var(--white);}
+.rs-options{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:0; padding-bottom:96px;}
+.rs-option{display:flex; flex-direction:column; gap:10px; min-height:260px; padding:22px 28px 26px 0; border-top:2px solid var(--line); color:inherit; text-decoration:none;
+  transition:border-color .2s ease;}
+.rs-option + .rs-option{padding-left:28px; border-left:1px solid var(--line-soft);}
+.rs-num{font:.78rem var(--font-mono); color:var(--grey-dim);}
+.rs-option b{font:600 1.35rem/1.2 var(--font-display); letter-spacing:-.02em; color:var(--white);}
+.rs-option > span:not(.rs-num){color:var(--grey-mid); font-size:.95rem; line-height:1.6;}
+.rs-option em{margin-top:auto; font-style:normal; font:600 .92rem var(--font-body); color:var(--grey-light);}
+.rs-option em span{display:inline-block; transition:transform .2s var(--ease);}
+.rs-option:hover, .rs-option:focus-visible{border-top-color:var(--white); outline:none;}
+.rs-option:hover em, .rs-option:focus-visible em{color:var(--white);}
+.rs-option:hover em span{transform:translateX(4px);}
+@media (max-width:900px){
+  body.rs .rs-start{padding:56px 0 24px;}
+  .rs-options{grid-template-columns:1fr; padding-bottom:64px;}
+  .rs-option{min-height:0; padding:20px 0 22px;}
+  .rs-option + .rs-option{padding-left:0; border-left:0;}
+}
