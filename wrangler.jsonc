@@ -20,7 +20,10 @@
   // the site's domains (Cloudflare creates their DNS records and certificates)
   "routes": [
     { "pattern": "3iaw.com", "custom_domain": true },
-    { "pattern": "www.3iaw.com", "custom_domain": true }
+    { "pattern": "www.3iaw.com", "custom_domain": true },
+    // robloxservice.com: the same Worker serves the robloxservice/ folder for it (see robloxService() in worker/index.js)
+    { "pattern": "robloxservice.com", "custom_domain": true },
+    { "pattern": "www.robloxservice.com", "custom_domain": true }
   ],
   // Discord login for the Audio Converter (the secret DISCORD_CLIENT_SECRET is set in the Cloudflare dashboard)
   "vars": { "DISCORD_CLIENT_ID": "1571479638570434590" },
