@@ -747,9 +747,56 @@ async function robloxAudio(req, env, path) {
 // The same Worker serves robloxservice.com from the robloxservice/ folder; /assets/ (theme, fonts, icons) is shared
 // with 3iaw.com. www.robloxservice.com redirects to robloxservice.com, and the folder isn't reachable from 3iaw.com.
 const RS_HOSTS = ['robloxservice.com', 'www.robloxservice.com'];
+
+// Experience Image Downloader: place ID -> the experience's name, icon (512x512) and thumbnails (768x432).
+// Public data only; roblox.com first, roproxy.com when Roblox answers Cloudflare with 429 (see robloxGet).
+async function experienceImages(url) {
+  const placeId = url.searchParams.get('placeId') || '';
+  if (!/^\d{1,20}$/.test(placeId)) return json({ error: 'Paste a Roblox game link or place ID.' }, 400);
+  const uni = await robloxGet(`https://apis.{host}/universes/v1/places/${placeId}/universe`);
+  const universeId = uni && uni.universeId;
+  if (!universeId) return json({ error: "Couldn't find an experience with that place ID." }, 404);
+  const [games, icons, thumbs] = await Promise.all([
+    robloxGet(`https://games.{host}/v1/games?universeIds=${universeId}`),
+    robloxGet(`https://thumbnails.{host}/v1/games/icons?universeIds=${universeId}&returnPolicy=PlaceHolder&size=512x512&format=Png&isCircular=false`),
+    robloxGet(`https://thumbnails.{host}/v1/games/multiget/thumbnails?universeIds=${universeId}&countPerUniverse=25&defaults=true&size=768x432&format=Png&isCircular=false`),
+  ]);
+  const g = (games && games.data && games.data[0]) || {};
+  const icon = icons && icons.data && icons.data[0];
+  const shots = ((thumbs && thumbs.data && thumbs.data[0] && thumbs.data[0].thumbnails) || [])
+    .filter((t) => t.state === 'Completed' && t.imageUrl).map((t) => t.imageUrl);
+  return json({
+    placeId, universeId,
+    name: g.name || null,
+    creator: g.creator ? g.creator.name : null,
+    icon: icon && icon.state === 'Completed' ? icon.imageUrl : null,
+    thumbnails: shots,
+  });
+}
+
+// downloads a Roblox image as a file. Only Roblox's image CDN is allowed, so this can't fetch anything else.
+async function rbxImage(url) {
+  let src;
+  try { src = new URL(url.searchParams.get('url') || ''); } catch { return json({ error: 'Bad image.' }, 400); }
+  if (src.protocol !== 'https:' || !/^t[a-z0-9]*\.rbxcdn\.com$/.test(src.hostname)) return json({ error: 'Bad image.' }, 400);
+  const name = (url.searchParams.get('name') || 'roblox-image').replace(/[^\w .()-]+/g, '').trim().slice(0, 80) || 'roblox-image';
+  let res;
+  try { res = await fetch(src.toString(), { cf: { cacheTtl: 86400, cacheEverything: true } }); } catch { return json({ error: "Couldn't get that image." }, 502); }
+  const type = res.headers.get('content-type') || '';
+  if (!res.ok || !type.startsWith('image/')) return json({ error: "Couldn't get that image." }, 502);
+  const ext = type.includes('png') ? 'png' : type.includes('webp') ? 'webp' : 'jpg';
+  return new Response(res.body, { headers: {
+    'Content-Type': type,
+    'Content-Disposition': `attachment; filename="${name}.${ext}"`,
+    'Cache-Control': 'public, max-age=86400',
+    'X-Content-Type-Options': 'nosniff',
+  } });
+}
 async function robloxService(req, env, url) {
   if (url.hostname.startsWith('www.')) return Response.redirect('https://robloxservice.com' + url.pathname + url.search, 301);
   let p = url.pathname;
+  if (p === '/api/experience') return experienceImages(url);
+  if (p === '/api/image') return rbxImage(url);
   if (p.startsWith('/api/')) return json({ error: 'Not found.' }, 404);
   if (!p.startsWith('/assets/') && p !== '/favicon.ico') {
     // folders end with "/" so their index.html is served without a redirect

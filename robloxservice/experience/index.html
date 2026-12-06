@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roblox Game Icon &amp; Thumbnail Downloader | robloxservice.com</title>
+<meta name="description" content="Download any Roblox experience's icon (512x512) and thumbnails (768x432) as PNG. Paste a game link or place ID. Free.">
+<meta name="theme-color" content="#09090c">
+<link rel="canonical" href="https://robloxservice.com/experience/">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/rs.css">
+<link rel="stylesheet" href="/experience/experience.css">
+</head>
+<body class="rs">
+<header class="rs-top">
+  <a class="rs-logo" href="/">robloxservice<span>.com</span></a>
+  <div class="rs-nav" role="navigation" aria-label="Main">
+    <a class="rs-home" href="/">Home</a>
+    <a href="/clothing/">Clothing previewer</a>
+    <a href="/experience/" aria-current="page">Game images</a>
+    <a class="rs-ext" href="https://3iaw.com" target="_blank" rel="noopener">3iaw.com &#8599;</a>
+  </div>
+</header>
+
+<main class="rs-main ex">
+  <div class="ex-head">
+    <span class="rs-kicker">Icons &middot; thumbnails &middot; full size PNG</span>
+    <h1>Roblox game image downloader</h1>
+    <p>Paste a game link or place ID to get the experience's icon and every thumbnail at full size.</p>
+  </div>
+
+  <form class="ex-form" id="exForm" novalidate>
+    <label class="ex-sr" for="exInput">Game link or place ID</label>
+    <input id="exInput" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.roblox.com/games/920587237/... or 920587237">
+    <button type="submit" id="exGo">Get images</button>
+  </form>
+  <p class="ex-msg" id="exMsg" role="status" aria-live="polite"></p>
+
+  <section class="ex-result" id="exResult" hidden>
+    <div class="ex-title">
+      <div>
+        <h2 id="exName"></h2>
+        <span id="exMeta"></span>
+      </div>
+      <a id="exOpen" class="ex-text" target="_blank" rel="noopener">View on Roblox &#8599;</a>
+    </div>
+
+    <div class="ex-block">
+      <div class="ex-block-head"><h3>Icon</h3><span>512 &times; 512</span></div>
+      <div class="ex-icon">
+        <img id="exIcon" alt="Game icon" width="256" height="256">
+        <div class="ex-icon-actions">
+          <a class="ex-btn solid" id="exIconDl" download>Download PNG</a>
+          <button type="button" class="ex-btn" id="exIconCopy">Copy image link</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ex-block">
+      <div class="ex-block-head"><h3>Thumbnails</h3><span id="exCount"></span><button type="button" class="ex-btn" id="exAll">Download all</button></div>
+      <div class="ex-grid" id="exGrid"></div>
+      <p class="ex-none" id="exNone" hidden>This experience has no thumbnails.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="rs-foot">
+  <span>&copy; <span id="year">2026</span> 3Iaw &middot; <a href="https://3iaw.com" target="_blank" rel="noopener">3iaw.com</a></span>
+  <span>Not affiliated with or endorsed by Roblox Corporation. Images belong to their creators.</span>
+</footer>
+<script src="/experience/experience.js"></script>
+</body>
+</html>
