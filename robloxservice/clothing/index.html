@@ -67,8 +67,9 @@
       <div class="cp-bar">
         <span class="cp-label">Body</span>
         <div class="cp-seg" id="bodies" role="group" aria-label="Body colours">
-          <button type="button" data-b="blank" class="on">Blank</button><button type="button" data-b="classic">Classic</button><button type="button" data-b="light">Light</button><button type="button" data-b="dark">Dark</button>
+          <button type="button" data-b="blank" class="on">Blank</button><button type="button" data-b="classic">Classic</button><button type="button" data-b="light">Light</button><button type="button" data-b="dark">Dark</button><button type="button" data-b="custom">Custom</button>
         </div>
+        <label class="cp-swatch" title="Custom body colour"><span class="ex-sr">Custom body colour</span><input type="color" id="bodyColor" value="#5b7fbf"></label>
       </div>
     </section>
 
@@ -96,6 +97,38 @@
         </div>
         <p class="cp-msg" id="msg" role="status" aria-live="polite"></p>
         <button type="button" class="cp-btn ghost wide" id="clearAll">Clear all</button>
+      </div>
+
+      <!-- colour and light edits for each layer; the 3D view and the template view update as you drag -->
+      <div class="cp-card" id="adjCard">
+        <div class="cp-card-head">
+          <span class="cp-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="cp-name">Adjust</span>
+          <div class="cp-seg small" id="adjWhich" role="group" aria-label="Layer to adjust">
+            <button type="button" data-k="shirt" class="on">Shirt</button><button type="button" data-k="pants">Pants</button>
+          </div>
+        </div>
+        <div class="cp-adj" id="adjBody">
+          <p class="cp-adj-empty" id="adjEmpty">Upload a shirt to adjust it.</p>
+          <div class="cp-adj-controls" id="adjControls">
+            <div class="cp-adj-row colour">
+              <label class="cp-swatch big" title="Recolour to"><span class="ex-sr">Recolour to</span><input type="color" id="adjTint" value="#e0453a"></label>
+              <div class="cp-adj-slider">
+                <label for="adjTintAmt">Recolour <em id="vTintAmt">0%</em></label>
+                <input type="range" id="adjTintAmt" min="0" max="100" value="0">
+              </div>
+            </div>
+            <div class="cp-adj-slider"><label for="adjHue">Hue <em id="vHue">0&deg;</em></label><input type="range" id="adjHue" min="-180" max="180" value="0"></div>
+            <div class="cp-adj-slider"><label for="adjSat">Saturation <em id="vSat">100%</em></label><input type="range" id="adjSat" min="0" max="200" value="100"></div>
+            <div class="cp-adj-slider"><label for="adjBri">Brightness <em id="vBri">100%</em></label><input type="range" id="adjBri" min="0" max="200" value="100"></div>
+            <div class="cp-adj-slider"><label for="adjCon">Contrast <em id="vCon">100%</em></label><input type="range" id="adjCon" min="0" max="200" value="100"></div>
+            <div class="cp-adj-btns">
+              <button type="button" class="cp-btn ghost" id="adjReset">Reset</button>
+              <button type="button" class="cp-btn solid" id="adjSave">Download edited PNG</button>
+            </div>
+            <p class="cp-small cp-adj-note">The download is a 585 &times; 559 PNG with your edits, ready to upload to Roblox.</p>
+          </div>
+        </div>
       </div>
 
       <div class="cp-card">

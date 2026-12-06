@@ -83,3 +83,27 @@
   .cp-hint{display:none;}
   .cp-bar #shot{margin-left:0; width:100%;}
 }
+
+/* Adjust panel: recolour, hue, saturation, brightness, contrast for the shirt or the pants */
+.ex-sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);}
+.cp-seg.small{margin-left:auto; padding:.18rem;}
+.cp-seg.small button{padding:.3rem .65rem; font-size:.76rem;}
+.cp-adj{padding:1rem 1.1rem 1.1rem;}
+.cp-adj-empty{margin:0; font-size:.86rem; color:var(--grey-dim);}
+.cp-adj.empty .cp-adj-controls{display:none;}
+.cp-adj:not(.empty) .cp-adj-empty{display:none;}
+.cp-adj-controls{display:grid; gap:.85rem;}
+.cp-adj-row.colour{display:flex; align-items:center; gap:.9rem;}
+.cp-adj-row.colour .cp-adj-slider{flex:1;}
+.cp-adj-slider label{display:flex; justify-content:space-between; margin-bottom:.35rem; font:.66rem var(--font-mono); text-transform:uppercase; letter-spacing:.08em; color:var(--grey-dim);}
+.cp-adj-slider label em{font-style:normal; color:var(--grey-light);}
+.cp-adj-slider input[type=range]{width:100%; margin:0; -webkit-appearance:none; appearance:none; height:5px; border-radius:5px; background:var(--surface-2); outline:none;}
+.cp-adj-slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:16px; height:16px; border-radius:50%; background:#fff; border:0; cursor:pointer; box-shadow:0 1px 5px rgba(0,0,0,.6);}
+.cp-adj-slider input[type=range]::-moz-range-thumb{width:16px; height:16px; border-radius:50%; background:#fff; border:0;}
+#adjHue{background:linear-gradient(90deg,#00ffff,#0000ff,#ff00ff,#ff0000,#ffff00,#00ff00,#00ffff);}
+.cp-adj-btns{display:flex; gap:.5rem;}
+.cp-adj-btns .cp-btn{flex:1;}
+.cp-adj-note{margin:0 !important;}
+.cp-swatch{position:relative; display:inline-grid; place-items:center; width:30px; height:30px; border-radius:8px; overflow:hidden; border:1px solid var(--line); cursor:pointer; flex:none;}
+.cp-swatch.big{width:44px; height:44px; border-radius:10px;}
+.cp-swatch input{position:absolute; inset:-8px; width:calc(100% + 16px); height:calc(100% + 16px); border:0; padding:0; cursor:pointer; background:none;}

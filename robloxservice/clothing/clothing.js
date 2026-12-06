@@ -28,7 +28,10 @@ const BODIES = {
   dark: { head: '#7c5c46', torso: '#7c5c46', arms: '#7c5c46', legs: '#7c5c46' },
 };
 
-const state = { shirt: null, pants: null, body: 'blank' };
+// shirt / pants hold the edited 585x559 canvases that get painted; orig keeps the uploads untouched
+const ADJ_DEFAULT = { tint: '#e0453a', tintAmt: 0, hue: 0, sat: 100, bri: 100, con: 100 };
+const state = { shirt: null, pants: null, body: 'blank', orig: { shirt: null, pants: null },
+  adj: { shirt: { ...ADJ_DEFAULT }, pants: { ...ADJ_DEFAULT } } };
 
 // ---------- 3D scene ----------
 const canvas = $('#scene');
@@ -128,7 +131,9 @@ function paint(part, i, color, layers) {
   part.mats[i].map.needsUpdate = true;
 }
 function redraw() {
-  const b = BODIES[state.body], s = state.shirt, p = state.pants;
+  const custom = $('#bodyColor').value;
+  const b = state.body === 'custom' ? { torso: custom, arms: custom, legs: custom } : BODIES[state.body];
+  const s = state.shirt, p = state.pants;
   for (let i = 0; i < 6; i++) {
     paint(parts.torso, i, b.torso, [[p, TORSO[i]], [s, TORSO[i]]]);   // shirt sits over pants
     paint(parts.rArm, i, b.arms, [[s, RIGHT[i]]]);
@@ -193,7 +198,9 @@ async function setSlot(slot, file) {
   const g = c.getContext('2d');
   g.imageSmoothingEnabled = false;
   g.drawImage(img, 0, 0, W, H);
-  state[kind] = c;
+  state.orig[kind] = c;
+  applyAdjust(kind);
+  pickAdj(kind);
   const ok = img.naturalWidth === W && img.naturalHeight === H;
   const st = slot.querySelector('.cp-state');
   st.textContent = ok ? '585 × 559 ✓' : img.naturalWidth + ' × ' + img.naturalHeight;
@@ -210,6 +217,8 @@ async function setSlot(slot, file) {
 function clearSlot(slot) {
   const kind = slot.dataset.kind;
   state[kind] = null;
+  state.orig[kind] = null;
+  syncAdj();
   const th = slot.querySelector('img');
   if (th.dataset.url) URL.revokeObjectURL(th.dataset.url);
   th.removeAttribute('src'); delete th.dataset.url; th.hidden = true;
@@ -233,6 +242,92 @@ slots.forEach((slot) => {
   slot.addEventListener('drop', (e) => { e.preventDefault(); slot.classList.remove('over'); setSlot(slot, e.dataTransfer.files[0]); });
 });
 $('#clearAll').onclick = () => { slots.forEach(clearSlot); msg.textContent = ''; redraw(); };
+
+// ---------- adjust: recolour, hue, saturation, brightness, contrast ----------
+// works on the pixels directly (not canvas filters), so it behaves the same in every browser
+function hueMatrix(deg) {
+  const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  return [
+    0.213 + c * 0.787 - s * 0.213, 0.715 - c * 0.715 - s * 0.715, 0.072 - c * 0.072 + s * 0.928,
+    0.213 - c * 0.213 + s * 0.143, 0.715 + c * 0.285 + s * 0.140, 0.072 - c * 0.072 - s * 0.283,
+    0.213 - c * 0.213 - s * 0.787, 0.715 - c * 0.715 + s * 0.715, 0.072 + c * 0.928 + s * 0.072,
+  ];
+}
+function applyAdjust(kind) {
+  const src = state.orig[kind];
+  if (!src) { state[kind] = null; return; }
+  const a = state.adj[kind];
+  const plain = a.tintAmt === 0 && a.hue === 0 && a.sat === 100 && a.bri === 100 && a.con === 100;
+  if (plain) { state[kind] = src; return; }
+  const out = document.createElement('canvas');
+  out.width = W; out.height = H;
+  const og = out.getContext('2d');
+  const data = src.getContext('2d').getImageData(0, 0, W, H);
+  const d = data.data;
+  const m = hueMatrix(a.hue), sat = a.sat / 100, bri = a.bri / 100, con = a.con / 100, amt = a.tintAmt / 100;
+  const tr = parseInt(a.tint.slice(1, 3), 16), tg = parseInt(a.tint.slice(3, 5), 16), tb = parseInt(a.tint.slice(5, 7), 16);
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] === 0) continue;
+    let r = d[i], g = d[i + 1], b = d[i + 2];
+    // hue turn
+    if (a.hue) { const r0 = r, g0 = g, b0 = b; r = m[0] * r0 + m[1] * g0 + m[2] * b0; g = m[3] * r0 + m[4] * g0 + m[5] * b0; b = m[6] * r0 + m[7] * g0 + m[8] * b0; }
+    // saturation around the pixel's own grey
+    if (sat !== 1) { const l = 0.2126 * r + 0.7152 * g + 0.0722 * b; r = l + (r - l) * sat; g = l + (g - l) * sat; b = l + (b - l) * sat; }
+    // brightness, then contrast around mid grey
+    r = (r * bri - 128) * con + 128; g = (g * bri - 128) * con + 128; b = (b * bri - 128) * con + 128;
+    // recolour: keep the light and shade, swap the colour for the picked one
+    // (white becomes the picked colour, greys become darker shades of it, black stays black)
+    if (amt) {
+      const l = Math.max(0, Math.min(255, 0.2126 * r + 0.7152 * g + 0.0722 * b)) / 255;
+      r += (tr * l - r) * amt; g += (tg * l - g) * amt; b += (tb * l - b) * amt;
+    }
+    d[i] = r < 0 ? 0 : r > 255 ? 255 : r; d[i + 1] = g < 0 ? 0 : g > 255 ? 255 : g; d[i + 2] = b < 0 ? 0 : b > 255 ? 255 : b;
+  }
+  og.putImageData(data, 0, 0);
+  state[kind] = out;
+}
+let adjKind = 'shirt';
+const adjDirty = new Set();   // layers edited since the last frame
+const ADJ_INPUTS = { tint: '#adjTint', tintAmt: '#adjTintAmt', hue: '#adjHue', sat: '#adjSat', bri: '#adjBri', con: '#adjCon' };
+function showAdjValues() {
+  const a = state.adj[adjKind];
+  $('#vTintAmt').textContent = a.tintAmt + '%';
+  $('#vHue').textContent = (a.hue > 0 ? '+' : '') + a.hue + '°';
+  $('#vSat').textContent = a.sat + '%';
+  $('#vBri').textContent = a.bri + '%';
+  $('#vCon').textContent = a.con + '%';
+}
+function syncAdj() {
+  const a = state.adj[adjKind];
+  for (const [k, sel] of Object.entries(ADJ_INPUTS)) $(sel).value = a[k];
+  $('#adjBody').classList.toggle('empty', !state.orig[adjKind]);
+  $('#adjEmpty').textContent = 'Upload ' + (adjKind === 'shirt' ? 'a shirt' : 'pants') + ' to adjust ' + (adjKind === 'shirt' ? 'it.' : 'them.');
+  document.querySelectorAll('#adjWhich button').forEach((b) => b.classList.toggle('on', b.dataset.k === adjKind));
+  showAdjValues();
+}
+function pickAdj(kind) { adjKind = kind; syncAdj(); }
+document.querySelectorAll('#adjWhich button').forEach((b) => { b.onclick = () => pickAdj(b.dataset.k); });
+for (const [k, sel] of Object.entries(ADJ_INPUTS)) {
+  $(sel).addEventListener('input', (e) => {
+    state.adj[adjKind][k] = k === 'tint' ? e.target.value : Number(e.target.value);
+    showAdjValues();
+    // at most one re-render per frame while dragging; remember which layer was edited
+    const first = adjDirty.size === 0;
+    adjDirty.add(adjKind);
+    if (!first) return;
+    requestAnimationFrame(() => { adjDirty.forEach(applyAdjust); adjDirty.clear(); redraw(); });
+  });
+}
+$('#adjReset').onclick = () => { state.adj[adjKind] = { ...ADJ_DEFAULT }; syncAdj(); applyAdjust(adjKind); redraw(); };
+$('#adjSave').onclick = () => {
+  const c = state[adjKind];
+  if (!c) return;
+  const a = document.createElement('a');
+  a.download = adjKind + '-edited.png';
+  a.href = c.toDataURL('image/png');
+  a.click();
+};
+syncAdj();
 
 // ---------- view controls ----------
 const ANGLES = { front: [0, 1], back: [0, -1], left: [1, 0], right: [-1, 0] };  // the avatar's own left/right
@@ -266,6 +361,11 @@ $('#resetView').onclick = () => {
   camera.position.set(0, 2.6, BASE_DIST);
   document.querySelectorAll('#angles button').forEach((b) => b.classList.toggle('on', b.dataset.a === 'front'));
 };
+$('#bodyColor').addEventListener('input', () => {
+  state.body = 'custom';
+  document.querySelectorAll('#bodies button').forEach((x) => x.classList.toggle('on', x.dataset.b === 'custom'));
+  redraw();
+});
 document.querySelectorAll('#bodies button').forEach((b) => {
   b.onclick = () => {
     state.body = b.dataset.b;

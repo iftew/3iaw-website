@@ -76,3 +76,37 @@ body.rs .rs-list{padding:56px 0 72px;}
   .rs-main{padding:0 16px;}
   .rs-foot{padding:20px 16px;}
 }
+
+/* home: one tab per tool, then that tool's panel */
+.rs-tabbar{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); margin-top:40px; border-bottom:1px solid var(--line-soft);}
+.rs-tabbar button{display:flex; flex-direction:column; gap:4px; padding:16px 20px 18px 0; border:0; border-top:2px solid var(--line-soft); background:none; text-align:left; cursor:pointer;
+  transition:border-color .2s ease;}
+.rs-tabbar button + button{padding-left:20px;}
+.rs-tabbar b{font:600 1rem var(--font-body); color:var(--grey-mid); transition:color .15s ease;}
+.rs-tabbar span{font:.8rem var(--font-body); color:var(--grey-dim);}
+.rs-tabbar button:hover b{color:var(--white);}
+.rs-tabbar button[aria-selected="true"]{border-top-color:var(--white);}
+.rs-tabbar button[aria-selected="true"] b{color:var(--white);}
+.rs-tabbar button:focus-visible{outline:2px solid var(--grey-mid); outline-offset:-2px;}
+body.rs .rs-panel{padding-top:56px;}
+.rs-panel[hidden]{display:none !important;}
+.rs-panel:not([hidden]){animation:rsRise .35s var(--ease) both;}
+.rs-hero .rs-h{margin:14px 0 0; font:700 clamp(2.2rem, 4.4vw, 3.4rem)/1.08 var(--font-display); letter-spacing:-.035em; color:var(--white); max-width:16ch;}
+.rs-figure img{display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:10px;}
+.ex-sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);}
+.rs-inline{display:flex; gap:10px; margin-top:28px; max-width:520px;}
+.rs-inline input{flex:1; min-width:0; height:48px; padding:0 14px; border:1px solid var(--line); border-radius:8px; background:var(--panel); color:var(--white); font:.92rem var(--font-body); outline:none;}
+.rs-inline input::placeholder{color:var(--grey-dim);}
+.rs-inline input:focus{border-color:var(--grey-mid);}
+.rs-inline .rs-btn{border:0; cursor:pointer; white-space:nowrap;}
+.rs-inline-msg{margin:10px 0 0; min-height:1.2em; font-size:.86rem; color:#f08a8a;}
+@media (max-width:700px){
+  .rs-tabbar{margin-top:24px;}
+  .rs-tabbar button{padding:12px 10px 14px 0;}
+  .rs-tabbar button + button{padding-left:10px;}
+  .rs-tabbar b{font-size:.86rem;}
+  .rs-tabbar span{display:none;}
+  body.rs .rs-panel{padding-top:36px;}
+  .rs-inline{flex-direction:column;}
+}
+.rs-points[hidden]{display:none !important;}
