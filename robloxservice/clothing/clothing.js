@@ -1,7 +1,9 @@
 // Clothing Previewer (robloxservice.com/clothing/). Everything runs in the browser: the PNGs are read locally,
-// cut into the classic 585x559 template regions and painted onto a blocky 3D avatar (Three.js).
+// cut into the classic 585x559 template regions and painted onto an R6-style avatar (Three.js):
+// a headless R6 body: soft-edged torso, arms and legs in R6 proportions.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const W = 585, H = 559;
 const $ = (s) => document.querySelector(s);
@@ -33,11 +35,15 @@ const canvas = $('#scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
-const TARGET = new THREE.Vector3(0, 2.55, 0);
-const BASE_DIST = 11;
-camera.position.set(0, 3, BASE_DIST);
+const TARGET = new THREE.Vector3(0, 2.1, 0);
+const BASE_DIST = 10;
+camera.position.set(0, 2.6, BASE_DIST);
 const controls = new OrbitControls(camera, canvas);
 controls.target.copy(TARGET);
 controls.enableDamping = true;
@@ -46,18 +52,31 @@ controls.minDistance = 4;
 controls.maxDistance = 22;
 controls.autoRotateSpeed = 2.4;
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x2a2a30, 1.7));
-const key = new THREE.DirectionalLight(0xffffff, 1.6);
-key.position.set(3, 6, 8);
+// studio-like lighting: soft sky/ground fill, a warm key light that casts the shadow, a cool rim from behind
+scene.add(new THREE.HemisphereLight(0xf4f6ff, 0x30302f, 1.35));
+const key = new THREE.DirectionalLight(0xfff4e6, 2.1);
+key.position.set(4, 9, 7);
+key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024);
+key.shadow.camera.left = -4; key.shadow.camera.right = 4; key.shadow.camera.top = 7; key.shadow.camera.bottom = -2;
+key.shadow.radius = 6;
+key.shadow.bias = -0.0005;
 scene.add(key);
-const rim = new THREE.DirectionalLight(0xffffff, 0.6);
-rim.position.set(-5, 4, -6);
+const fill = new THREE.DirectionalLight(0xdfe8ff, 0.55);
+fill.position.set(-6, 3, 5);
+scene.add(fill);
+const rim = new THREE.DirectionalLight(0xffffff, 0.9);
+rim.position.set(-3, 5, -7);
 scene.add(rim);
-// soft round shadow under the feet
-const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.7, 48), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35 }));
-shadow.rotation.x = -Math.PI / 2;
-shadow.position.y = 0.001;
-scene.add(shadow);
+// floor that only shows the shadow, plus a soft dark disc under the feet
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: 0.35 }));
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+const disc = new THREE.Mesh(new THREE.CircleGeometry(1.8, 64), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22 }));
+disc.rotation.x = -Math.PI / 2;
+disc.position.y = 0.002;
+scene.add(disc);
 
 function faceCanvas(w, h) {
   const c = document.createElement('canvas');
@@ -76,10 +95,13 @@ function makePart(size, pos) {
     tex.minFilter = THREE.LinearMipmapLinearFilter;
     tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
     canvases.push(c);
-    mats.push(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, metalness: 0 }));
+    mats.push(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.78, metalness: 0 }));
   }
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), mats);
+  // R6 parts are boxes with softly rounded edges; the six face groups keep one template region each
+  const mesh = new THREE.Mesh(new RoundedBoxGeometry(size[0], size[1], size[2], 4, 0.07), mats);
   mesh.position.set(...pos);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
   scene.add(mesh);
   return { mesh, mats, canvases };
 }
@@ -90,7 +112,7 @@ const parts = {
   rLeg: makePart([1, 2, 1], [-0.5, 1, 0]),
   lLeg: makePart([1, 2, 1], [0.5, 1, 0]),
 };
-const head = makePart([1.2, 1.2, 1.2], [0, 4.62, 0]);
+
 
 // paint one face: body colour, then each template layer's region on top
 function paint(part, i, color, layers) {
@@ -105,22 +127,6 @@ function paint(part, i, color, layers) {
   }
   part.mats[i].map.needsUpdate = true;
 }
-function paintHead(color) {
-  head.canvases.forEach((c, i) => {
-    const g = c.getContext('2d');
-    g.fillStyle = color;
-    g.fillRect(0, 0, c.width, c.height);
-    if (i === 4) {   // a simple face on the front
-      const s = c.width / 64;
-      g.fillStyle = '#1b1b1f';
-      g.fillRect(22 * s, 24 * s, 5 * s, 9 * s);
-      g.fillRect(37 * s, 24 * s, 5 * s, 9 * s);
-      g.lineWidth = 3 * s; g.lineCap = 'round'; g.strokeStyle = '#1b1b1f';
-      g.beginPath(); g.arc(32 * s, 36 * s, 11 * s, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke();
-    }
-    head.mats[i].map.needsUpdate = true;
-  });
-}
 function redraw() {
   const b = BODIES[state.body], s = state.shirt, p = state.pants;
   for (let i = 0; i < 6; i++) {
@@ -130,7 +136,6 @@ function redraw() {
     paint(parts.rLeg, i, b.legs, [[p, RIGHT[i]]]);
     paint(parts.lLeg, i, b.legs, [[p, LEFT[i]]]);
   }
-  paintHead(b.head);
   drawTemplate();
 }
 
@@ -258,7 +263,7 @@ $('#zoomOut').onclick = () => zoomBy(1 / 0.85);
 $('#resetView').onclick = () => {
   setSpin(false);
   controls.target.copy(TARGET);
-  camera.position.set(0, 3, BASE_DIST);
+  camera.position.set(0, 2.6, BASE_DIST);
   document.querySelectorAll('#angles button').forEach((b) => b.classList.toggle('on', b.dataset.a === 'front'));
 };
 document.querySelectorAll('#bodies button').forEach((b) => {
