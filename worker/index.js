@@ -782,7 +782,8 @@ async function rbxImage(url) {
   const name = (url.searchParams.get('name') || 'roblox-image').replace(/[^\w .()-]+/g, '').trim().slice(0, 80) || 'roblox-image';
   let res;
   try { res = await fetch(src.toString(), { cf: { cacheTtl: 86400, cacheEverything: true } }); } catch { return json({ error: "Couldn't get that image." }, 502); }
-  const type = res.headers.get('content-type') || '';
+  // Roblox sends e.g. image/Png, so compare in lower case
+  const type = (res.headers.get('content-type') || '').toLowerCase();
   if (!res.ok || !type.startsWith('image/')) return json({ error: "Couldn't get that image." }, 502);
   const ext = type.includes('png') ? 'png' : type.includes('webp') ? 'webp' : 'jpg';
   return new Response(res.body, { headers: {
