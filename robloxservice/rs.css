@@ -147,3 +147,26 @@ body.rs .rs-start{padding:88px 0 36px;}
   .rs-option{min-height:0; padding:20px 0 22px;}
   .rs-option + .rs-option{padding-left:0; border-left:0;}
 }
+
+/* ---------- phones and touch screens ---------- */
+body.rs{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
+body.rs a, body.rs button, body.rs summary, body.rs label{-webkit-tap-highlight-color:transparent; touch-action:manipulation;}
+@media (max-width:640px){
+  .rs-top{height:56px;}
+  /* header links get a full-height tap area */
+  .rs-top .rs-nav{align-self:stretch;}
+  .rs-top .rs-nav a{display:flex; align-items:center; padding:0 2px; border-bottom-width:2px;}
+  .rs-logo{align-self:stretch; align-items:center;}
+  .rs-foot{flex-direction:column; gap:6px;}
+  .rs-foot a{display:inline-block; padding:10px 0;}
+  .rs-option b{font-size:1.2rem;}
+}
+
+/* very narrow phones (iPhone SE and smaller): tighter top bar so both tool links fit */
+@media (max-width:400px){
+  .rs-top{gap:.7rem; padding:0 14px;}
+  .rs-logo{font-size:.92rem;}
+  .rs-top .rs-nav{gap:.75rem;}
+  .rs-top .rs-nav a{font-size:.78rem;}
+}
+@media (max-width:360px){ .rs-top .rs-nav .rs-xs{display:none;} }

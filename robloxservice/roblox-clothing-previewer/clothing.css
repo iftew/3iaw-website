@@ -107,3 +107,40 @@
 .cp-swatch{position:relative; display:inline-grid; place-items:center; width:30px; height:30px; border-radius:8px; overflow:hidden; border:1px solid var(--line); cursor:pointer; flex:none;}
 .cp-swatch.big{width:44px; height:44px; border-radius:10px;}
 .cp-swatch input{position:absolute; inset:-8px; width:calc(100% + 16px); height:calc(100% + 16px); border:0; padding:0; cursor:pointer; background:none;}
+
+/* ---------- touch screens: bigger buttons, handles and swatches ---------- */
+@media (pointer:coarse), (max-width:640px){
+  .cp-seg button{min-height:40px; padding:.5rem .8rem;}
+  .cp-seg.small button{min-height:36px;}
+  .cp-btn{min-height:44px;}
+  .cp-zoom{gap:.15rem;}
+  .cp-zoom button{width:40px; height:40px;}
+  .cp-check{min-height:40px; gap:.55rem;}
+  .cp-check input{width:20px; height:20px;}
+  .cp-swatch{width:40px; height:40px;}
+  .cp-swatch.big{width:52px; height:52px;}
+  .cp-adj-controls{gap:1.1rem;}
+  .cp-adj-slider input[type=range]{height:8px; margin:10px 0;}
+  .cp-adj-slider input[type=range]::-webkit-slider-thumb{width:26px; height:26px;}
+  .cp-adj-slider input[type=range]::-moz-range-thumb{width:26px; height:26px;}
+  .cp-slot{padding:.6rem;}
+}
+@media (max-width:640px){
+  .cp-head{padding:36px 0 22px;}
+  .cp-grid{gap:16px;}
+  .cp-side{gap:16px;}
+  .cp-bar{gap:.45rem; padding:.7rem .8rem;}
+  /* view buttons fill the row; Spin and Download share the next one */
+  #angles{flex:1 1 100%; display:grid; grid-template-columns:repeat(4,1fr);}
+  #spin{flex:1;}
+  .cp-bar #shot{flex:2; margin-left:0; width:auto;}
+  #bodies{flex:1; display:grid; grid-template-columns:repeat(5,1fr);}
+  #bodies button{padding:.5rem .2rem; font-size:.76rem;}
+  .cp-label{width:100%;}
+  .cp-card-head{padding:.75rem .9rem;}
+  .cp-tpl{padding:.8rem .8rem .3rem;}
+  .cp-small{margin:0 .8rem .9rem;}
+  .cp-adj{padding:.9rem;}
+  .cp-btn.wide{width:calc(100% - 1.6rem); margin:0 .8rem .9rem;}
+  .cp-tips ul{padding:.9rem .9rem .9rem 2rem;}
+}

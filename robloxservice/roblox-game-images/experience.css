@@ -57,3 +57,14 @@
   .ex-grid{grid-template-columns:1fr;}
 }
 .ex-btn[hidden]{display:none;}
+
+/* phones: 16px text so iPhones don't zoom into the box, and full-size tap targets */
+.ex-form input{font-size:16px;}
+@media (max-width:560px){
+  .ex-form input{flex:none; width:100%; height:52px;}
+  .ex-form button{height:52px; width:100%;}
+  .ex-btn{min-height:44px; padding:10px 14px;}
+  .ex-shot .ex-btn{min-height:40px;}
+  .ex-text{display:inline-block; padding:10px 0;}
+  .ex-block-head{flex-wrap:wrap;}
+}
