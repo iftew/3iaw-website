@@ -170,3 +170,8 @@ body.rs a, body.rs button, body.rs summary, body.rs label{-webkit-tap-highlight-
   .rs-top .rs-nav a{font-size:.78rem;}
 }
 @media (max-width:360px){ .rs-top .rs-nav .rs-xs{display:none;} }
+
+/* home heading and its label in capitals */
+.rs-start .rs-kicker, .rs-start h1{text-transform:uppercase;}
+.rs-start .rs-kicker{letter-spacing:.12em;}
+.rs-start h1{letter-spacing:-.02em;}
