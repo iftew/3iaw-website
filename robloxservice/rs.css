@@ -175,3 +175,26 @@ body.rs a, body.rs button, body.rs summary, body.rs label{-webkit-tap-highlight-
 .rs-start .rs-kicker, .rs-start h1{text-transform:uppercase;}
 .rs-start .rs-kicker{letter-spacing:.12em;}
 .rs-start h1{letter-spacing:-.02em;}
+
+/* Open / Visit: a pill that fills with white from the left on hover, and the arrow slides out and back in */
+.rs-option em{position:relative; isolation:isolate; overflow:hidden; align-self:flex-start; display:inline-flex; align-items:center; gap:10px;
+  padding:11px 18px 11px 20px; border:1px solid var(--line); border-radius:999px; color:var(--grey-light);
+  transition:color .35s var(--ease), border-color .35s var(--ease), box-shadow .35s var(--ease);}
+.rs-option em::before{content:""; position:absolute; inset:0; z-index:-1; background:var(--white); border-radius:inherit;
+  transform:scaleX(0); transform-origin:left center; transition:transform .45s cubic-bezier(.7,0,.2,1);}
+.rs-option em span{display:inline-block; transition:none;}
+.rs-option:hover em, .rs-option:focus-visible em{color:var(--void); border-color:var(--white); box-shadow:0 8px 28px -10px rgba(255,255,255,.45);}
+.rs-option:hover em::before, .rs-option:focus-visible em::before{transform:scaleX(1);}
+.rs-option:hover em span{animation:rsArrow .55s cubic-bezier(.7,0,.2,1) both;}
+.rs-option[target] :is(em) span{transform-origin:center;}
+.rs-option[target]:hover em span{animation-name:rsArrowUp;}
+@keyframes rsArrow{0%{transform:translateX(0); opacity:1;} 45%{transform:translateX(14px); opacity:0;} 46%{transform:translateX(-14px); opacity:0;} 100%{transform:translateX(0); opacity:1;}}
+@keyframes rsArrowUp{0%{transform:translate(0,0); opacity:1;} 45%{transform:translate(10px,-10px); opacity:0;} 46%{transform:translate(-10px,10px); opacity:0;} 100%{transform:translate(0,0); opacity:1;}}
+.rs-option:active em{transform:scale(.97);}
+/* the three options fade up one after another when the page opens */
+.rs-option{animation:rsRise .6s var(--ease) both;}
+.rs-option:nth-child(2){animation-delay:.08s;} .rs-option:nth-child(3){animation-delay:.16s;}
+@media (prefers-reduced-motion: reduce){
+  .rs-option, .rs-option:hover em span{animation:none;}
+  .rs-option em::before{transition:none;}
+}
