@@ -923,6 +923,19 @@ a.method-value:hover{text-decoration:underline; text-underline-offset:3px;}
   .tab-long{display:none;} .tab-short{display:inline;}
 }
 
+/* ---------- reviews at the top of #shop, with "Leave a review" opening the form under them ---------- */
+.reviews-top{margin:0 0 3.5rem;}
+.reviews-head{display:flex; justify-content:space-between; align-items:flex-end; gap:1rem 1.5rem; flex-wrap:wrap; margin:0 0 1rem;}
+.reviews-title{display:flex; flex-direction:column; gap:.7rem;}
+.reviews-title .review-summary{margin:0;}
+.review-open{display:inline-flex; align-items:center; gap:.5rem;}
+.review-open svg{color:#f5c451;}
+.review-open.on{border-color:var(--grey-mid); color:var(--white);}
+.reviews-top .review-intro{margin:0 0 1.2rem;}
+.review-panel[hidden]{display:none;}
+.review-panel .review-card{margin-top:1.4rem;}
+@media (max-width:560px){ .review-open{width:100%; justify-content:center;} }
+
 /* ---------- reviews ---------- */
 .review-summary{display:flex; align-items:center; gap:1rem; margin:0 0 1.4rem; color:var(--grey-mid); font-size:.95rem;}
 .review-summary[hidden]{display:none;}

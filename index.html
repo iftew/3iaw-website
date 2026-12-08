@@ -709,6 +709,79 @@
 </section>
 
 <section id="shop">
+  <!-- buyer reviews first, always visible; "Leave a review" opens the review form right here (script: order & reviews) -->
+  <div class="reviews-top reveal" id="reviews">
+    <div class="reviews-head">
+      <div class="reviews-title">
+        <span class="eyebrow">What buyers say</span>
+        <div class="review-summary" id="reviewSummary" hidden></div>
+      </div>
+      <button type="button" class="btn btn-outline review-open" id="reviewOpen" aria-expanded="false" aria-controls="reviewPanel"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z" fill="currentColor"/></svg>Leave a review</button>
+    </div>
+    <p class="review-intro">Every review comes from a real purchase: an order placed here that I have confirmed was paid.</p>
+    <div class="review-grid" id="reviewList">
+      <p class="review-empty">Loading reviews...</p>
+    </div>
+    <div class="review-panel" id="reviewPanel" hidden>
+      <div class="message-card review-card" id="review">
+        <div class="message-head">
+          <h3>Review your purchase</h3>
+          <p>Bought a system or UGC? Tell others how it went.</p>
+          <ol class="order-steps">
+            <li><b>Order and pay</b> Robux, bKash or Nagad. You get an order ID like 3I-ABC123 when you order.</li>
+            <li><b>Wait for my confirmation</b> Once I have checked your payment, your review is unlocked.</li>
+            <li><b>Review it</b> Enter your order ID and the email you ordered with. Posting again replaces your earlier review.</li>
+          </ol>
+        </div>
+        <form class="message-form" id="reviewForm">
+          <label class="field">
+            <span>Item you bought</span>
+            <select name="item" required>
+              <option>Fly Race System</option>
+              <option>Game Essentials Pack</option>
+              <option>Rowboat System</option>
+              <option>Kite Fighting System</option>
+              <option>Donation System</option>
+              <option>Halloween Tools Pack</option>
+              <option>Partner System</option>
+              <option>Profile System</option>
+              <option>Concert Stage System</option>
+              <option value="Custom UGC">Custom UGC</option>
+            </select>
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span>Order ID</span>
+              <input type="text" name="orderId" maxlength="14" placeholder="3I-ABC123" required>
+            </label>
+            <label class="field">
+              <span>Email</span>
+              <input type="email" name="email" maxlength="120" autocomplete="email" placeholder="The email you ordered with" required>
+            </label>
+          </div>
+          <fieldset class="field star-input">
+            <span>Rating</span>
+            <div class="star-pick">
+              <input type="radio" name="rating" id="star5" value="5" required><label for="star5" title="5 stars"></label>
+              <input type="radio" name="rating" id="star4" value="4"><label for="star4" title="4 stars"></label>
+              <input type="radio" name="rating" id="star3" value="3"><label for="star3" title="3 stars"></label>
+              <input type="radio" name="rating" id="star2" value="2"><label for="star2" title="2 stars"></label>
+              <input type="radio" name="rating" id="star1" value="1"><label for="star1" title="1 star"></label>
+            </div>
+          </fieldset>
+          <label class="field">
+            <span>Your review</span>
+            <textarea name="text" rows="4" maxlength="1000" placeholder="How was the system? Was setup easy?" required></textarea>
+          </label>
+          <div class="form-foot">
+            <button class="btn btn-solid" type="submit"><span>Post review</span></button>
+            <span class="form-status" role="status" aria-live="polite"></span>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <div class="section-head reveal">
     <div>
       <span class="eyebrow"><b>05</b> / Order &amp; reviews</span>
@@ -716,13 +789,6 @@
     </div>
     <p>Place an order, read what other buyers say, or review something you bought.</p>
   </div>
-  <div class="shop-tabs reveal" role="tablist" aria-label="Order and reviews">
-    <button type="button" role="tab" id="tab-order" aria-controls="panel-order" aria-selected="true" data-tab="order">Order</button>
-    <button type="button" role="tab" id="tab-reviews" aria-controls="panel-reviews" aria-selected="false" data-tab="reviews" tabindex="-1">Reviews <span class="tab-count" id="reviewCount" hidden></span></button>
-    <button type="button" role="tab" id="tab-review" aria-controls="panel-review" aria-selected="false" data-tab="review" tabindex="-1"><span class="tab-long">Leave a review</span><span class="tab-short">Write review</span></button>
-  </div>
-
-  <div class="shop-panel" role="tabpanel" id="panel-order" aria-labelledby="tab-order">
   <div class="message-card order-card" id="order">
     <div class="message-head">
       <h3>Order a system or UGC</h3>
@@ -793,74 +859,6 @@
         <span class="form-status" role="status" aria-live="polite"></span>
       </div>
     </form>
-  </div>
-  </div>
-
-  <div class="shop-panel" role="tabpanel" id="panel-reviews" aria-labelledby="tab-reviews" hidden>
-    <p class="review-intro">Every review comes from a real purchase: an order placed here that I have confirmed was paid.</p>
-    <div class="review-summary" id="reviewSummary" hidden></div>
-    <div class="review-grid" id="reviewList">
-      <p class="review-empty">Loading reviews...</p>
-    </div>
-  </div>
-
-  <div class="shop-panel" role="tabpanel" id="panel-review" aria-labelledby="tab-review" hidden>
-  <div class="message-card review-card" id="review">
-    <div class="message-head">
-      <h3>Review your purchase</h3>
-      <p>Bought a system or UGC? Tell others how it went.</p>
-      <ol class="order-steps">
-        <li><b>Order and pay</b> Robux, bKash or Nagad. You get an order ID like 3I-ABC123 when you order.</li>
-        <li><b>Wait for my confirmation</b> Once I have checked your payment, your review is unlocked.</li>
-        <li><b>Review it</b> Enter your order ID and the email you ordered with. Posting again replaces your earlier review.</li>
-      </ol>
-    </div>
-    <form class="message-form" id="reviewForm">
-      <label class="field">
-        <span>Item you bought</span>
-        <select name="item" required>
-          <option>Fly Race System</option>
-          <option>Game Essentials Pack</option>
-          <option>Rowboat System</option>
-          <option>Kite Fighting System</option>
-          <option>Donation System</option>
-          <option>Halloween Tools Pack</option>
-          <option>Partner System</option>
-          <option>Profile System</option>
-          <option>Concert Stage System</option>
-          <option value="Custom UGC">Custom UGC</option>
-        </select>
-      </label>
-      <div class="field-row">
-        <label class="field">
-          <span>Order ID</span>
-          <input type="text" name="orderId" maxlength="14" placeholder="3I-ABC123" required>
-        </label>
-        <label class="field">
-          <span>Email</span>
-          <input type="email" name="email" maxlength="120" autocomplete="email" placeholder="The email you ordered with" required>
-        </label>
-      </div>
-      <fieldset class="field star-input">
-        <span>Rating</span>
-        <div class="star-pick">
-          <input type="radio" name="rating" id="star5" value="5" required><label for="star5" title="5 stars"></label>
-          <input type="radio" name="rating" id="star4" value="4"><label for="star4" title="4 stars"></label>
-          <input type="radio" name="rating" id="star3" value="3"><label for="star3" title="3 stars"></label>
-          <input type="radio" name="rating" id="star2" value="2"><label for="star2" title="2 stars"></label>
-          <input type="radio" name="rating" id="star1" value="1"><label for="star1" title="1 star"></label>
-        </div>
-      </fieldset>
-      <label class="field">
-        <span>Your review</span>
-        <textarea name="text" rows="4" maxlength="1000" placeholder="How was the system? Was setup easy?" required></textarea>
-      </label>
-      <div class="form-foot">
-        <button class="btn btn-solid" type="submit"><span>Post review</span></button>
-        <span class="form-status" role="status" aria-live="polite"></span>
-      </div>
-    </form>
-  </div>
   </div>
 </section>
 
@@ -1219,36 +1217,31 @@ document.body.classList.remove('no-js');
   setInterval(function(){ if (!document.hidden) load(); }, 30000);
 })();
 
-// ---------- order & reviews tabs ----------
-// links to #order, #orderForm, #reviews, #review or #reviewForm open the matching tab
+// ---------- order & reviews ----------
+// The reviews sit at the top of #shop; "Leave a review" opens the review form under them.
+// Links to #reviews show the reviews, #review or #reviewForm open the form, #order or #orderForm go to the order form.
 (function(){
-  const tabs = [...document.querySelectorAll('.shop-tabs [role="tab"]')];
-  if (!tabs.length) return;
-  const HASH_TAB = { order: 'order', orderForm: 'order', reviews: 'reviews', review: 'review', reviewForm: 'review' };
-  function show(name, focus){
-    tabs.forEach(function(t){
-      const on = t.dataset.tab === name;
-      t.setAttribute('aria-selected', on ? 'true' : 'false');
-      t.tabIndex = on ? 0 : -1;
-      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
-      if (on && focus) t.focus();
-    });
+  const panel = document.getElementById('reviewPanel');
+  const open = document.getElementById('reviewOpen');
+  if (!panel || !open) return;
+  function setForm(on){
+    panel.hidden = !on;
+    open.setAttribute('aria-expanded', on ? 'true' : 'false');
+    open.classList.toggle('on', on);
   }
-  window.showShopTab = show;
-  tabs.forEach(function(t, i){
-    t.addEventListener('click', function(){ show(t.dataset.tab); });
-    t.addEventListener('keydown', function(e){
-      const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-      if (!step) return;
-      e.preventDefault();
-      show(tabs[(i + step + tabs.length) % tabs.length].dataset.tab, true);
-    });
+  open.addEventListener('click', function(){
+    const on = panel.hidden;
+    setForm(on);
+    if (on) panel.scrollIntoView({behavior:'smooth', block:'start'});
   });
+  // kept under the old name: other scripts call it with 'order', 'reviews' or 'review'
+  window.showShopTab = function(name){ setForm(name === 'review'); };
+  const TARGET = { reviews: 'reviews', review: 'reviewPanel', reviewForm: 'reviewPanel', order: 'order', orderForm: 'order' };
   function fromHash(){
-    const name = HASH_TAB[location.hash.slice(1)];
-    if (!name) return;
-    show(name);
-    document.getElementById('shop').scrollIntoView({block:'start'});
+    const id = TARGET[location.hash.slice(1)];
+    if (!id) return;
+    setForm(id === 'reviewPanel');
+    document.getElementById(id).scrollIntoView({block:'start'});
   }
   window.addEventListener('hashchange', fromHash);
   fromHash();
@@ -1276,7 +1269,7 @@ document.body.classList.remove('no-js');
   function render(){
     list.innerHTML = '';
     if (!reviews.length) {
-      list.appendChild(el('p', 'review-empty', 'No reviews yet. Bought something? Be the first: open Leave a review.'));
+      list.appendChild(el('p', 'review-empty', 'No reviews yet. Bought something? Be the first: press Leave a review.'));
       summary.hidden = true;
       return;
     }
@@ -1333,7 +1326,7 @@ document.body.classList.remove('no-js');
         form.reset();
         setStatus('Thanks! Your review is up.', 'ok');
         if (window.showShopTab) window.showShopTab('reviews');
-        document.getElementById('shop').scrollIntoView({behavior:'smooth', block:'start'});
+        document.getElementById('reviews').scrollIntoView({behavior:'smooth', block:'start'});
       });
     }).catch(function(err){
       // a TypeError means the request never reached the site
